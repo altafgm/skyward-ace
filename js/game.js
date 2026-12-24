@@ -460,16 +460,19 @@
   let hudUpdateTimer = 0;
 
   function getBaseZoom() {
-    // Automatically zoom out on phones & small tablets so surrounding islands, planets & enemies are visible!
-    return clamp(Math.min(viewW / 1180, viewH / 760), 0.48, 1.0);
+    // Balanced zoom-out on phones & tablets so nearby islands & enemies are visible while keeping details sharp
+    return clamp(Math.min(viewW / 980, viewH / 640), 0.62, 1.0);
   }
 
   function resize() {
     viewW = window.innerWidth;
     viewH = window.innerHeight;
-    // Keep crisp native CSS pixels on the fast-moving 2D canvas (HTML HUD stays full HiDPI!)
-    // Cuts GPU/compositor pixel fill by 36-75% for locked 120 FPS headroom.
-    dpr = 1;
+    // Pixel-budgeted HiDPI: full 2x Retina sharpness on phones/tablets while capping total fill <= 2.2M px for high FPS
+    const nativeDpr = Math.min(window.devicePixelRatio || 1, 2);
+    const maxPixels = 2200000;
+    const area = Math.max(1, viewW * viewH);
+    const capped = Math.min(nativeDpr, Math.max(1, Math.sqrt(maxPixels / area)));
+    dpr = Math.round(capped * 4) / 4;
     canvas.width = Math.floor(viewW * dpr);
     canvas.height = Math.floor(viewH * dpr);
     canvas.style.width = viewW + "px";
