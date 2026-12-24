@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Skyward Ace — Aerial Dogfight</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b2545'/%3E%3Cpath d='M16 4l4 10 9 5-1 3-8-2-1 6 3 2-1 2-5-2-5 2-1-2 3-2-1-6-8 2-1-3 9-5z' fill='%23fbbf24'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=20261224ay" />
+  <link rel="stylesheet" href="styles.css?v=20261224bc" />
 </head>
 <body>
   <canvas id="game-canvas" aria-label="Skyward Ace Dogfight Arena"></canvas>
@@ -114,11 +114,13 @@
       <div class="hud-actions">
         <span id="pad-badge" class="icon-btn pad-badge hidden" aria-label="Gamepad Connected">PAD</span>
         <button id="btn-season-toggle" class="icon-btn season-btn" title="Current Season — Click to Cycle (T)" aria-label="Cycle Season">DAY</button>
-        <button id="btn-autofire-toggle" class="icon-btn active" title="Toggle Auto-Fire (G)" aria-label="Toggle Auto-Fire">AUTO</button>
         <button id="btn-ctrl-toggle" class="icon-btn" title="Toggle Control Mode (M)" aria-label="Toggle Control Mode">KEY</button>
-        <button id="btn-bgm" class="icon-btn active" title="Toggle Background Music" aria-label="Toggle Background Music">BGM</button>
-        <button id="btn-mute" class="icon-btn" title="Mute / Unmute All Audio" aria-label="Toggle Audio">SFX</button>
-        <button id="btn-pause" class="icon-btn" title="Pause (P / Esc)" aria-label="Pause Game">II</button>
+        <button id="btn-pause" class="icon-btn pause-icon-btn" type="button" title="Pause (P / Esc)" aria-label="Pause Game">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="4" width="4.5" height="16" rx="1.2"></rect>
+            <rect x="13.5" y="4" width="4.5" height="16" rx="1.2"></rect>
+          </svg>
+        </button>
       </div>
     </div>
 
@@ -216,6 +218,11 @@
         <div class="m-stat"><span class="m-k">WAVE</span><span id="pause-wave" class="m-v">1</span></div>
         <div class="m-stat"><span class="m-k">SCORE</span><span id="pause-score" class="m-v">0</span></div>
         <div class="m-stat"><span class="m-k">KILLS</span><span id="pause-kills" class="m-v">0</span></div>
+      </div>
+      <div class="pause-toggles" role="group" aria-label="Flight and Audio Controls">
+        <button id="btn-autofire-toggle" class="icon-btn active" type="button" title="Toggle Auto-Fire (G)" aria-label="Toggle Auto-Fire">AUTO</button>
+        <button id="btn-bgm" class="icon-btn active" type="button" title="Toggle Background Music" aria-label="Toggle Background Music">BGM</button>
+        <button id="btn-mute" class="icon-btn" type="button" title="Mute / Unmute All Audio" aria-label="Toggle Audio">SFX</button>
       </div>
       <div class="modal-actions">
         <button id="btn-resume" class="launch-btn" type="button">RESUME</button>

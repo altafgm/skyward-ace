@@ -369,40 +369,41 @@ html, body {
 
 .hud-center {
   position: fixed;
-  top: 16px;
+  top: 12px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 8px 20px;
+  gap: 11px;
+  padding: 5px 12px;
+  border-radius: 10px;
 }
 
 .center-stat {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 54px;
+  min-width: 38px;
 }
 
 .stat-k {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.14em;
+  font-size: 7.5px;
+  letter-spacing: 0.1em;
   color: var(--muted);
 }
 
 .stat-v {
   font-family: var(--font-mono);
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.1;
   color: #fff;
 }
 
 .center-divider {
   width: 1px;
-  height: 24px;
+  height: 18px;
   background: rgba(255, 255, 255, 0.16);
 }
 
@@ -539,6 +540,36 @@ html, body {
 .icon-btn.muted {
   opacity: 0.5;
   text-decoration: line-through;
+}
+
+.pause-icon-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 25, 42, 0.72);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(4, 18, 32, 0.34);
+}
+
+.pause-toggles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin: 2px 0;
+}
+
+.pause-toggles .icon-btn {
+  min-width: 72px;
+  padding: 8px 14px;
+  font-size: 11px;
+  border-radius: 10px;
 }
 
 .pad-badge {
@@ -1369,22 +1400,38 @@ body.has-controller #touch-controls {
 /* Very small compact HOSTILES / BASES / SCORE pill on mobile/touch view */
 body.has-touch .hud-center {
   top: max(8px, env(safe-area-inset-top));
-  padding: 3px 9px;
-  gap: 7px;
-  border-radius: 10px;
+  padding: 2px 7px;
+  gap: 6px;
+  border-radius: 8px;
+}
+
+body.has-touch .hud-center .center-stat {
+  min-width: 0;
 }
 
 body.has-touch .hud-center .stat-k {
-  font-size: 7px;
-  letter-spacing: 0.06em;
+  font-size: 5.5px;
+  letter-spacing: 0.05em;
+  line-height: 1.1;
 }
 
 body.has-touch .hud-center .stat-v {
-  font-size: 11px;
+  font-size: 10px;
+  line-height: 1.1;
 }
 
 body.has-touch .hud-center .center-divider {
-  height: 16px;
+  height: 13px;
+}
+
+body.has-touch .hud-right-wrap {
+  top: max(8px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+}
+
+body.has-touch .pause-icon-btn {
+  width: 34px;
+  height: 34px;
 }
 
 body.has-touch .hud-bottom-left {
@@ -1496,22 +1543,27 @@ body.has-touch .radar-wrap {
   }
   .hud-center {
     top: max(8px, env(safe-area-inset-top));
-    left: 10px;
+    left: 8px;
     transform: none;
     bottom: auto;
-    gap: 6px;
-    padding: 3px 8px;
-    border-radius: 10px;
+    gap: 5px;
+    padding: 2px 6px;
+    border-radius: 8px;
+  }
+  .hud-center .center-stat {
+    min-width: 0;
   }
   .hud-center .stat-k {
-    font-size: 6.5px;
-    letter-spacing: 0.05em;
+    font-size: 5.5px;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
   }
   .hud-center .stat-v {
-    font-size: 11px;
+    font-size: 9.5px;
+    line-height: 1.1;
   }
   .hud-center .center-divider {
-    height: 15px;
+    height: 12px;
   }
   .radar-wrap {
     width: 78px;
