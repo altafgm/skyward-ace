@@ -998,6 +998,19 @@ button:focus-visible,
   opacity: 0.45;
 }
 
+.legal-link {
+  color: rgba(186, 230, 253, 0.78);
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(186, 230, 253, 0.35);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.legal-link:hover,
+.legal-link:focus-visible {
+  color: #fde68a;
+  border-bottom-color: #fde68a;
+}
+
 /* Modal Overlays */
 .modal-overlay {
   background: rgba(5, 18, 32, 0.58);

@@ -4,8 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Skyward Ace — Aerial Dogfight</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b2545'/%3E%3Cpath d='M16 4l4 10 9 5-1 3-8-2-1 6 3 2-1 2-5-2-5 2-1-2 3-2-1-6-8 2-1-3 9-5z' fill='%23fbbf24'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=20261224be" />
+  <meta name="description" content="Zero-dependency arcade aerial dogfight game across Ocean, Land &amp; Space realms with endless Ace waves, base captures, mobile swipe controls &amp; live WebSocket multiplayer." />
+  <meta name="theme-color" content="#071525" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Skyward Ace" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Skyward Ace — Aerial Dogfight" />
+  <meta property="og:description" content="Dogfight Ace squadrons across Ocean, Land &amp; Space realms. Capture islands, tanks &amp; orbital stations solo or in real-time Co-Op / PvP multiplayer." />
+  <meta property="og:url" content="https://altafgm.github.io/skyward-ace/" />
+  <meta property="og:image" content="https://altafgm.github.io/skyward-ace/assets/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Skyward Ace — Aerial Dogfight" />
+  <meta name="twitter:description" content="Arcade aerial dogfight across Ocean, Land &amp; Space realms — Solo endless waves &amp; live multiplayer." />
+  <meta name="twitter:image" content="https://altafgm.github.io/skyward-ace/assets/og-preview.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="icon" type="image/png" href="assets/icon-192.png" />
+  <link rel="stylesheet" href="styles.css?v=20261224bh" />
 </head>
 <body>
   <canvas id="game-canvas" aria-label="Skyward Ace Dogfight Arena"></canvas>
@@ -203,6 +219,10 @@
         <span id="best-score-badge" class="best-badge">BEST 0</span>
         <span class="dot-sep">•</span>
         <span id="start-control-tip">WASD / Arrows · Space Fire · E Missile · Q Barrel Roll</span>
+        <span class="dot-sep">•</span>
+        <a class="legal-link" href="privacy.html">Privacy</a>
+        <span class="dot-sep">•</span>
+        <a class="legal-link" href="terms.html">Terms</a>
       </div>
     </div>
   </div>
@@ -327,5 +347,12 @@
   <script src="js/input.js?v=20261224bb"></script>
   <script src="js/net.js?v=20261224aa"></script>
   <script src="js/game.js?v=20261224bg"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>
