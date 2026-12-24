@@ -761,6 +761,8 @@
     };
   }
 
+  let aceVariantCursor = 0;
+
   function createEnemy(typeId, x, y, angle) {
     const baseSpec = ENEMY_TYPES[typeId];
     const esc = getEscalationStats(escalationTier);
@@ -776,19 +778,40 @@
       missileCooldown: baseSpec.missileCooldown ? +(baseSpec.missileCooldown * esc.enemyFireRateMult).toFixed(2) : undefined,
       score: Math.round(baseSpec.score * esc.scoreMult),
     };
-    const callsign =
-      typeId === "boss_ace"
-        ? (activeTerritory && activeTerritory.id === "space"
-          ? "NOVA-OMEGA"
-          : activeTerritory && activeTerritory.id === "land"
-          ? "VALKYR-0"
-          : "PHANTOM-X")
-        : typeId === "ace"
-        ? ACE_CALLSIGNS[Math.floor(Math.random() * ACE_CALLSIGNS.length)]
-        : spec.name;
+
+    let modelId = typeId;
+    let livery = spec.livery;
+    let callsign = spec.name;
+
+    if (typeId === "boss_ace") {
+      const realmKey = activeTerritory && activeTerritory.id ? activeTerritory.id : "ocean";
+      const bv = (typeof BOSS_VARIANTS !== "undefined" && BOSS_VARIANTS[realmKey]) || null;
+      modelId = bv ? bv.modelId : "boss_apex";
+      livery = bv ? bv.livery : spec.livery;
+      callsign = bv
+        ? bv.callsign
+        : realmKey === "space"
+        ? "NOVA-OMEGA"
+        : realmKey === "land"
+        ? "VALKYR-0"
+        : "PHANTOM-X";
+    } else if (typeId === "ace") {
+      const variants = typeof ACE_VARIANTS !== "undefined" && ACE_VARIANTS.length ? ACE_VARIANTS : null;
+      if (variants) {
+        const av = variants[(aceVariantCursor++) % variants.length];
+        modelId = av.modelId;
+        livery = av.livery;
+        callsign = av.callsigns[Math.floor(Math.random() * av.callsigns.length)];
+      } else {
+        callsign = ACE_CALLSIGNS[Math.floor(Math.random() * ACE_CALLSIGNS.length)];
+      }
+    }
+
     return {
       id: Math.random().toString(36).slice(2),
       type: typeId,
+      modelId,
+      livery,
       spec,
       callsign,
       x,
@@ -852,9 +875,10 @@
       const a = (i / 3) * Math.PI * 2 + 0.6;
       const isAce = i === 0;
       const t = isAce ? ENEMY_TYPES.ace : ENEMY_TYPES.scout;
+      const demoAv = isAce && typeof ACE_VARIANTS !== "undefined" ? ACE_VARIANTS[Math.floor(Math.random() * ACE_VARIANTS.length)] : null;
       demoPlanes.push({
-        modelId: t.id,
-        livery: t.livery,
+        modelId: demoAv ? demoAv.modelId : t.id,
+        livery: demoAv ? demoAv.livery : t.livery,
         team: "enemy",
         x: Math.cos(a) * 420,
         y: Math.sin(a) * 260,
@@ -3946,7 +3970,7 @@
         }
       } else {
         for (const e of enemies) {
-          drawShadow(e.x, e.y, e.angle, e.type === "boss_ace" ? "ace" : e.type, e.spec.livery, e.type === "boss_ace" ? 1.2 : 0.96, e.bank);
+          drawShadow(e.x, e.y, e.angle, e.modelId || (e.type === "boss_ace" ? "boss_apex" : e.type), e.livery || e.spec.livery, e.type === "boss_ace" ? 1.2 : 0.96, e.bank);
         }
         if (player && player.alive) {
           const pRoll = player.rollTimer > 0 ? (1 - player.rollTimer / player.rollDuration) * Math.PI * 2 : 0;
@@ -4252,7 +4276,7 @@
         ctx.save();
         ctx.translate(e.x, e.y);
         ctx.rotate(e.angle);
-        drawAircraft(ctx, isBoss ? "ace" : e.type, e.spec.livery, {
+        drawAircraft(ctx, e.modelId || (isBoss ? "boss_apex" : e.type), e.livery || e.spec.livery, {
           scale: isBoss ? 1.24 : 1.02,
           bank: e.bank,
           rollAngle,

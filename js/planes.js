@@ -214,6 +214,105 @@
 
   const ACE_CALLSIGNS = ["VIPER-1", "KESTREL", "SPECTRE", "MANTIS", "RAVEN", "COBRA-9", "JACKAL", "RONIN"];
 
+  // Distinct Ace Expert airframes & liveries so every wave & encounter showcases varied elite jets
+  const ACE_VARIANTS = [
+    {
+      modelId: "ace_su47",
+      callsigns: ["VIPER-1", "COBRA-9"],
+      livery: {
+        body: "#1e293b",
+        wing: "#0f172a",
+        trim: "#fbbf24",
+        nose: "#f59e0b",
+        canopy: "#f43f5e",
+        afterburner: "#f43f5e",
+        abCore: "#fef08a",
+      },
+    },
+    {
+      modelId: "ace_needle",
+      callsigns: ["KESTREL", "RAVEN"],
+      livery: {
+        body: "#0f172a",
+        wing: "#1d4ed8",
+        trim: "#38bdf8",
+        nose: "#e2e8f0",
+        canopy: "#f43f5e",
+        afterburner: "#38bdf8",
+        abCore: "#f0f9ff",
+      },
+    },
+    {
+      modelId: "ace_scythe",
+      callsigns: ["MANTIS", "JACKAL"],
+      livery: {
+        body: "#27272a",
+        wing: "#064e3b",
+        trim: "#a3e635",
+        nose: "#ecfccb",
+        canopy: "#ef4444",
+        afterburner: "#fb923c",
+        abCore: "#fef08a",
+      },
+    },
+    {
+      modelId: "ace_spectre",
+      callsigns: ["SPECTRE", "RONIN"],
+      livery: {
+        body: "#31102f",
+        wing: "#18181b",
+        trim: "#f43f5e",
+        nose: "#fde047",
+        canopy: "#fbbf24",
+        afterburner: "#e879f9",
+        abCore: "#ffffff",
+      },
+    },
+  ];
+
+  // Distinct Wave-4 Apex Boss liveries per realm
+  const BOSS_VARIANTS = {
+    ocean: {
+      modelId: "boss_apex",
+      callsign: "PHANTOM-X",
+      livery: {
+        body: "#450a0a",
+        wing: "#1c1917",
+        trim: "#fbbf24",
+        nose: "#ef4444",
+        canopy: "#fde047",
+        afterburner: "#ef4444",
+        abCore: "#ffffff",
+      },
+    },
+    land: {
+      modelId: "boss_apex",
+      callsign: "VALKYR-0",
+      livery: {
+        body: "#78350f",
+        wing: "#27272a",
+        trim: "#f59e0b",
+        nose: "#fde68a",
+        canopy: "#ef4444",
+        afterburner: "#f97316",
+        abCore: "#fef08a",
+      },
+    },
+    space: {
+      modelId: "boss_apex",
+      callsign: "NOVA-OMEGA",
+      livery: {
+        body: "#3b0764",
+        wing: "#09090b",
+        trim: "#22d3ee",
+        nose: "#e879f9",
+        canopy: "#fde047",
+        afterburner: "#38bdf8",
+        abCore: "#ffffff",
+      },
+    },
+  };
+
   // Draws an aircraft facing +X at origin.
   // opts: { scale, bank (-1..1), rollAngle (0..2pi), boosting, thrust (0..1), isShadow, time, muzzleFlash }
   function drawAircraft(ctx, modelId, livery, opts = {}) {
@@ -249,9 +348,9 @@
     if (!isShadow && thrust > 0.1) {
       const flicker = 0.85 + Math.sin(time * 58) * 0.18;
       const isSpace = !!opts.isSpace;
-      const isEnemyModel = modelId === "scout" || modelId === "striker" || modelId === "ace";
-      const twin = modelId === "raptor" || modelId === "hornet" || modelId === "striker" || modelId === "ace";
-      const offsets = twin ? [-4.2, 4.2] : [0];
+      const isEnemyModel = modelId === "scout" || modelId === "striker" || modelId === "ace" || modelId.startsWith("ace_") || modelId === "boss_apex";
+      const twin = modelId === "raptor" || modelId === "hornet" || modelId === "striker" || modelId === "ace" || modelId.startsWith("ace_") || modelId === "boss_apex";
+      const offsets = modelId === "boss_apex" ? [-5.4, 5.4] : twin ? [-4.2, 4.2] : [0];
 
       if (isSpace) {
         // Space Plasma / Ion Rocket Thrusters: wide ionized halo, violet/cyan sheath, white ion core & magnetic-pinch rings!
@@ -627,8 +726,231 @@
       ctx.closePath();
       ctx.fill();
       stroke("rgba(15,23,42,0.55)", 0.9);
+    } else if (modelId === "ace_needle") {
+      // Supersonic cranked-arrow needle interceptor with twin splayed V-tails
+      // Splayed rear stabilizers
+      fill(livery.wing);
+      ctx.beginPath();
+      ctx.moveTo(-10, -4);
+      ctx.lineTo(-21, -13);
+      ctx.lineTo(-23, -8.5);
+      ctx.lineTo(-16, -2.5);
+      ctx.lineTo(-16, 2.5);
+      ctx.lineTo(-23, 8.5);
+      ctx.lineTo(-21, 13);
+      ctx.lineTo(-10, 4);
+      ctx.closePath();
+      ctx.fill();
+      stroke(livery.trim, 0.8);
+
+      // Cranked-arrow supersonic wings
+      fill(livery.wing);
+      ctx.beginPath();
+      ctx.moveTo(11, -3.5);
+      ctx.lineTo(-1, -10.5);
+      ctx.lineTo(-10, -23.5);
+      ctx.lineTo(-15.5, -20.5);
+      ctx.lineTo(-11.5, -5);
+      ctx.lineTo(-11.5, 5);
+      ctx.lineTo(-15.5, 20.5);
+      ctx.lineTo(-10, 23.5);
+      ctx.lineTo(-1, 10.5);
+      ctx.lineTo(11, 3.5);
+      ctx.closePath();
+      ctx.fill();
+      stroke(livery.trim, 1.0);
+
+      // Silver/cyan wing leading strakes
+      if (!isShadow) {
+        ctx.strokeStyle = livery.trim;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(9, -4.5);
+        ctx.lineTo(-9.5, -22.5);
+        ctx.moveTo(9, 4.5);
+        ctx.lineTo(-9.5, 22.5);
+        ctx.stroke();
+      }
+
+      // Long razor needle fuselage
+      fill(livery.body);
+      ctx.beginPath();
+      ctx.moveTo(28, 0);
+      ctx.lineTo(13, -4.4);
+      ctx.lineTo(-17.5, -4.6);
+      ctx.lineTo(-17.5, 4.6);
+      ctx.lineTo(13, 4.4);
+      ctx.closePath();
+      ctx.fill();
+      stroke(livery.trim, 0.9);
+
+      // Needle nose tip
+      fill(livery.nose);
+      ctx.beginPath();
+      ctx.moveTo(28, 0);
+      ctx.lineTo(19, -2.5);
+      ctx.lineTo(19, 2.5);
+      ctx.closePath();
+      ctx.fill();
+    } else if (modelId === "ace_scythe") {
+      // Twin-boom gull-scythe stealth hunter
+      // Swept forward scythe wing blades
+      fill(livery.wing);
+      ctx.beginPath();
+      ctx.moveTo(10, -4.5);
+      ctx.lineTo(0, -15);
+      ctx.lineTo(6, -24);
+      ctx.lineTo(-2, -24.5);
+      ctx.lineTo(-12.5, -13);
+      ctx.lineTo(-11, -5);
+      ctx.lineTo(-11, 5);
+      ctx.lineTo(-12.5, 13);
+      ctx.lineTo(-2, 24.5);
+      ctx.lineTo(6, 24);
+      ctx.lineTo(0, 15);
+      ctx.lineTo(10, 4.5);
+      ctx.closePath();
+      ctx.fill();
+      stroke(livery.trim, 1.05);
+
+      // Outer twin tail booms
+      fill(livery.body);
+      ctx.fillRect(-20, -12, 17, 3.2);
+      ctx.fillRect(-20, 8.8, 17, 3.2);
+      if (!isShadow) {
+        fill(livery.trim);
+        ctx.fillRect(-20, -12.6, 5, 1.6);
+        ctx.fillRect(-20, 11, 5, 1.6);
+      }
+
+      // Central armored sting fuselage
+      fill(livery.body);
+      ctx.beginPath();
+      ctx.moveTo(24, 0);
+      ctx.lineTo(11, -5.6);
+      ctx.lineTo(-15, -5.0);
+      ctx.lineTo(-15, 5.0);
+      ctx.lineTo(11, 5.6);
+      ctx.closePath();
+      ctx.fill();
+      stroke(livery.trim, 0.9);
+    } else if (modelId === "ace_spectre") {
+      // Sawtooth flying-wing stealth chevron (B-2 / YF-23 hybrid)
+      fill(livery.wing);
+      ctx.beginPath();
+      ctx.moveTo(23, 0);
+      ctx.lineTo(9, -11);
+      ctx.lineTo(-5, -24.5);
+      ctx.lineTo(-15, -21);
+      ctx.lineTo(-11, -13);
+      ctx.lineTo(-18, -8.5);
+      ctx.lineTo(-13, -3.5);
+      ctx.lineTo(-17, 0);
+      ctx.lineTo(-13, 3.5);
+      ctx.lineTo(-18, 8.5);
+      ctx.lineTo(-11, 13);
+      ctx.lineTo(-15, 21);
+      ctx.lineTo(-5, 24.5);
+      ctx.lineTo(9, 11);
+      ctx.closePath();
+      ctx.fill();
+      stroke(livery.trim, 1.15);
+
+      // Raised stealth diamond spine
+      fill(livery.body);
+      ctx.beginPath();
+      ctx.moveTo(23, 0);
+      ctx.lineTo(6, -6.2);
+      ctx.lineTo(-14, -4.8);
+      ctx.lineTo(-14, 4.8);
+      ctx.lineTo(6, 6.2);
+      ctx.closePath();
+      ctx.fill();
+
+      if (!isShadow) {
+        ctx.strokeStyle = livery.trim;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(14, -5.5);
+        ctx.lineTo(-5.5, -23);
+        ctx.moveTo(14, 5.5);
+        ctx.lineTo(-5.5, 23);
+        ctx.stroke();
+      }
+    } else if (modelId === "boss_apex") {
+      // Apex Ace Boss Dreadnought: split nose canards, broad cranked stealth wings & triple stabilizers
+      // Forward attack canards
+      fill(livery.trim);
+      ctx.beginPath();
+      ctx.moveTo(18, -3.5);
+      ctx.lineTo(9, -14.5);
+      ctx.lineTo(5.5, -11.5);
+      ctx.lineTo(10, -4);
+      ctx.lineTo(10, 4);
+      ctx.lineTo(5.5, 11.5);
+      ctx.lineTo(9, 14.5);
+      ctx.lineTo(18, 3.5);
+      ctx.closePath();
+      ctx.fill();
+
+      // Massive cranked tri-edge main wings
+      fill(livery.wing);
+      ctx.beginPath();
+      ctx.moveTo(6, -5.5);
+      ctx.lineTo(-2, -16);
+      ctx.lineTo(3, -25.5);
+      ctx.lineTo(-7, -26.5);
+      ctx.lineTo(-15.5, -10);
+      ctx.lineTo(-14, -5.5);
+      ctx.lineTo(-14, 5.5);
+      ctx.lineTo(-15.5, 10);
+      ctx.lineTo(-7, 26.5);
+      ctx.lineTo(3, 25.5);
+      ctx.lineTo(-2, 16);
+      ctx.lineTo(6, 5.5);
+      ctx.closePath();
+      ctx.fill();
+      stroke(livery.trim, 1.3);
+
+      // Wide rear horizontal stabilizers
+      fill(livery.body);
+      ctx.beginPath();
+      ctx.moveTo(-12, -5);
+      ctx.lineTo(-22, -14.5);
+      ctx.lineTo(-24, -9.5);
+      ctx.lineTo(-18, -4);
+      ctx.lineTo(-18, 4);
+      ctx.lineTo(-24, 9.5);
+      ctx.lineTo(-22, 14.5);
+      ctx.lineTo(-12, 5);
+      ctx.closePath();
+      ctx.fill();
+      stroke(livery.trim, 0.9);
+
+      // Heavy armored twin-engine fuselage + core spine
+      fill(livery.body);
+      ctx.beginPath();
+      ctx.moveTo(27, 0);
+      ctx.lineTo(13, -6.8);
+      ctx.lineTo(-18, -6.4);
+      ctx.lineTo(-19, 0);
+      ctx.lineTo(-18, 6.4);
+      ctx.lineTo(13, 6.8);
+      ctx.closePath();
+      ctx.fill();
+      stroke(livery.trim, 1.1);
+
+      if (!isShadow) {
+        fill(livery.nose);
+        ctx.beginPath();
+        ctx.moveTo(27, 0);
+        ctx.lineTo(18, -3.6);
+        ctx.lineTo(18, 3.6);
+        ctx.closePath();
+        ctx.fill();
+      }
     } else {
-      // Forward-swept canard ACE fighter
+      // Forward-swept canard ACE fighter (ace / ace_su47)
       // Front canards
       fill(livery.trim);
       ctx.beginPath();
@@ -711,8 +1033,18 @@
 
       // Wingtip aviation nav strobes (port red / starboard green)
       const strobe = Math.sin(time * 10) > 0.72;
-      const tipY = modelId === "hornet" ? 22.5 : modelId === "raptor" ? 21 : 19.5;
-      const tipX = modelId === "ace" ? 5 : -9;
+      const tipY =
+        modelId === "boss_apex" ? 25.5 :
+        modelId === "ace_scythe" || modelId === "ace_spectre" ? 24 :
+        modelId === "ace_needle" ? 22.5 :
+        modelId === "hornet" ? 22.5 :
+        modelId === "raptor" ? 21 : 19.5;
+      const tipX =
+        modelId === "ace" || modelId === "ace_su47" ? 5 :
+        modelId === "ace_scythe" ? 2 :
+        modelId === "ace_spectre" ? -6 :
+        modelId === "ace_needle" ? -12 :
+        modelId === "boss_apex" ? -2 : -9;
       ctx.fillStyle = strobe ? "#ff4d4d" : "rgba(239, 68, 68, 0.7)";
       ctx.beginPath();
       ctx.arc(tipX, -tipY, strobe ? 2.4 : 1.3, 0, Math.PI * 2);
@@ -736,8 +1068,11 @@
 
       // Multi-barrel starburst muzzle flash matching aircraft armament
       if (opts.muzzleFlash) {
-        const flashOffsets = modelId === "hornet" ? [-11, 0, 11] : modelId === "falcon" || modelId === "raptor" ? [-7.5, 7.5] : [0];
-        const isHeavy = modelId === "hornet" || modelId === "striker";
+        const flashOffsets =
+          modelId === "boss_apex" ? [-11, 0, 11] :
+          modelId === "hornet" ? [-11, 0, 11] :
+          modelId === "falcon" || modelId === "raptor" || modelId === "ace_scythe" || modelId === "ace_spectre" ? [-7.5, 7.5] : [0];
+        const isHeavy = modelId === "hornet" || modelId === "striker" || modelId === "boss_apex";
         for (const fy of flashOffsets) {
           const fx = fy === 0 ? 24.5 : 19;
           const sz = (isHeavy ? 7.8 : 5.6) + Math.random() * 2.5;
@@ -767,5 +1102,7 @@
   global.PLAYER_PLANES = PLAYER_PLANES;
   global.ENEMY_TYPES = ENEMY_TYPES;
   global.ACE_CALLSIGNS = ACE_CALLSIGNS;
+  global.ACE_VARIANTS = ACE_VARIANTS;
+  global.BOSS_VARIANTS = BOSS_VARIANTS;
   global.drawAircraft = drawAircraft;
 })(window);
