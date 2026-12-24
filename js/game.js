@@ -1496,8 +1496,9 @@
     }
     const k = e.key ? e.key.toLowerCase() : "";
     const mappedCode = CODE_KEY_MAP[e.code] || KEYCODE_MAP[e.keyCode || e.which];
-    if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k) || mappedCode === " " || (mappedCode && mappedCode.startsWith("arrow"))) {
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k) || mappedCode === " " || (mappedCode && mappedCode.startsWith("arrow")) || (mode === "playing" && mappedCode)) {
       e.preventDefault();
+      if (mode === "playing" && mappedCode) e.stopPropagation();
     }
     if (k) keys[k] = true;
     if (mappedCode) keys[mappedCode] = true;
