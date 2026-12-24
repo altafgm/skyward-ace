@@ -1,5 +1,5 @@
 // Offline-capable Service Worker for Skyward Ace (network-first for fresh updates)
-const CACHE_NAME = "skyward-ace-v20261224bn";
+const CACHE_NAME = "skyward-ace-v20261224bo";
 const APP_SHELL = [
   "./",
   "./index.html",

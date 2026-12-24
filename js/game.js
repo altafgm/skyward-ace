@@ -927,6 +927,10 @@
     respawnsLeft = 3;
     if (btnReviveAd) btnReviveAd.classList.add("hidden");
     leaderboardOverlay.classList.add("hidden");
+    if (document.activeElement && typeof document.activeElement.blur === "function") {
+      document.activeElement.blur();
+    }
+    try { window.focus(); canvas.focus({ preventScroll: true }); } catch (e) {}
     if (typeof CG !== "undefined") CG.gameplayStart();
     pilotCallsign = (pilotNameInput.value.trim() || pilotCallsign || "ACE-1").toUpperCase().slice(0, 12);
     localStorage.setItem(CALLSIGN_KEY, pilotCallsign);
@@ -1448,7 +1452,27 @@
     deployFlares(player, true);
   }
 
-  // Input listeners
+  // Input listeners (capture phase + e.code fallback + iframe focus reclaim for CrazyGames QA & portals)
+  const CODE_KEY_MAP = {
+    KeyW: "w",
+    KeyA: "a",
+    KeyS: "s",
+    KeyD: "d",
+    ArrowUp: "arrowup",
+    ArrowDown: "arrowdown",
+    ArrowLeft: "arrowleft",
+    ArrowRight: "arrowright",
+    Space: " ",
+    ShiftLeft: "shift",
+    ShiftRight: "shift",
+  };
+
+  window.addEventListener("pointerdown", (e) => {
+    if (e.target !== pilotNameInput) {
+      try { window.focus(); } catch (err) {}
+    }
+  });
+
   window.addEventListener("keydown", (e) => {
     // Allow browser shortcuts (Ctrl/Cmd+W, Ctrl/Cmd+R, etc.) undisturbed
     if (e.ctrlKey || e.metaKey) return;
@@ -1457,13 +1481,15 @@
       if (e.key === "Escape") pilotNameInput.blur();
       return;
     }
-    const k = e.key.toLowerCase();
-    if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) {
+    const k = e.key ? e.key.toLowerCase() : "";
+    const mappedCode = CODE_KEY_MAP[e.code];
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k) || mappedCode === " " || (mappedCode && mappedCode.startsWith("arrow"))) {
       e.preventDefault();
     }
-    keys[k] = true;
+    if (k) keys[k] = true;
+    if (mappedCode) keys[mappedCode] = true;
     // AZERTY convenience: Z key also acts as W throttle alongside Arrow keys
-    if (k === "z" || e.code === "KeyW") keys["w"] = true;
+    if (k === "z") keys["w"] = true;
 
     if (!leaderboardOverlay.classList.contains("hidden")) {
       if (k === "escape" || k === "enter") closeLeaderboard();
@@ -1486,26 +1512,28 @@
     if (mode !== "playing") return;
 
     sound.init();
-    if (k === "e" || k === "f") {
+    if (k === "e" || k === "f" || e.code === "KeyE" || e.code === "KeyF") {
       firePlayerMissile();
-    } else if (k === "q" || k === "c") {
+    } else if (k === "q" || k === "c" || e.code === "KeyC") {
       triggerBarrelRoll();
-    } else if (k === "m") {
+    } else if (k === "m" || e.code === "KeyM") {
       setControlMode(controlMode === "keyboard" ? "mouse" : "keyboard");
-    } else if (k === "g") {
+    } else if (k === "g" || e.code === "KeyG") {
       toggleAutoFire();
-    } else if (k === "t") {
+    } else if (k === "t" || e.code === "KeyT") {
       handleCycleSeason();
-    } else if (k === "n") {
+    } else if (k === "n" || e.code === "KeyN") {
       if (waveClearDelay > 0 && enemies.length === 0) launchNextWaveNow();
     }
-  });
+  }, { capture: true });
 
   window.addEventListener("keyup", (e) => {
-    const k = e.key.toLowerCase();
-    keys[k] = false;
-    if (k === "z" || e.code === "KeyW") keys["w"] = false;
-  });
+    const k = e.key ? e.key.toLowerCase() : "";
+    const mappedCode = CODE_KEY_MAP[e.code];
+    if (k) keys[k] = false;
+    if (mappedCode) keys[mappedCode] = false;
+    if (k === "z") keys["w"] = false;
+  }, { capture: true });
 
   function clearInputsAndSilence() {
     for (const k in keys) keys[k] = false;
@@ -1902,6 +1930,10 @@
       mode = "playing";
       pauseOverlay.classList.add("hidden");
       sound.setMusicDucked(false);
+      if (document.activeElement && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+      }
+      try { window.focus(); canvas.focus({ preventScroll: true }); } catch (e) {}
       if (typeof CG !== "undefined") CG.gameplayStart();
     }
   }
