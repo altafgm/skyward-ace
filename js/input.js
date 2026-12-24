@@ -117,10 +117,49 @@
         window.addEventListener("touchstart", () => this._enableTouchUI(), { once: true, passive: true });
       }
 
-      // Touch swipe steering + swipe-further-to-boost (no visible joystick!)
+      // Touch swipe steering + double-tap & hold to boost (no visible joystick!)
       const surface = document.getElementById("game-canvas") || window;
       const STEER_DEADZONE = 14;
-      const BOOST_THRESHOLD = 88; // Drag/swipe further along the same direction to engage boost!
+      const DOUBLE_TAP_MS = 360;
+      const DOUBLE_TAP_DIST = 90;
+      const TAP_MAX_DURATION_MS = 280;
+      const TAP_MAX_MOVE = 36;
+
+      let lastTapTime = -1;
+      let lastTapX = 0;
+      let lastTapY = 0;
+      let lastTapQuick = false;
+      let activeStartTime = -1;
+      let activeMaxDist = 0;
+
+      const getNow = () =>
+        typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+
+      const startSwipe = (clientX, clientY) => {
+        const now = getNow();
+        this.joyOriginX = clientX;
+        this.joyOriginY = clientY;
+        activeStartTime = now;
+        activeMaxDist = 0;
+
+        const isDoubleTap =
+          lastTapQuick &&
+          lastTapTime >= 0 &&
+          now - lastTapTime <= DOUBLE_TAP_MS &&
+          Math.hypot(clientX - lastTapX, clientY - lastTapY) <= DOUBLE_TAP_DIST;
+
+        if (isDoubleTap) {
+          this.touchState.boost = true;
+          lastTapTime = -1;
+          lastTapQuick = false;
+        } else {
+          this.touchState.boost = false;
+          lastTapTime = now;
+          lastTapX = clientX;
+          lastTapY = clientY;
+          lastTapQuick = false;
+        }
+      };
 
       const resetSwipe = () => {
         this.joyTouchId = null;
@@ -130,18 +169,27 @@
         this.touchState.boost = false;
       };
 
+      const endSwipe = () => {
+        const now = getNow();
+        if (lastTapTime === activeStartTime && now - activeStartTime <= TAP_MAX_DURATION_MS && activeMaxDist <= TAP_MAX_MOVE) {
+          lastTapQuick = true;
+        } else if (lastTapTime === activeStartTime) {
+          lastTapQuick = false;
+        }
+        resetSwipe();
+      };
+
       const applySwipe = (clientX, clientY) => {
         const dx = clientX - this.joyOriginX;
         const dy = clientY - this.joyOriginY;
         const dist = Math.hypot(dx, dy);
+        if (dist > activeMaxDist) activeMaxDist = dist;
         if (dist > STEER_DEADZONE) {
           this.touchState.active = true;
           this.touchState.steerX = dx / dist;
           this.touchState.steerY = dy / dist;
-          this.touchState.boost = dist >= BOOST_THRESHOLD;
         } else {
           this.touchState.active = false;
-          this.touchState.boost = false;
         }
       };
 
@@ -153,8 +201,7 @@
           e.preventDefault();
           const t = e.changedTouches[0];
           this.joyTouchId = t.identifier;
-          this.joyOriginX = t.clientX;
-          this.joyOriginY = t.clientY;
+          startSwipe(t.clientX, t.clientY);
         }, { passive: false });
 
         window.addEventListener("touchmove", (e) => {
@@ -170,19 +217,21 @@
         window.addEventListener("touchend", (e) => {
           if (this.joyTouchId === null || !e.changedTouches) return;
           for (let i = 0; i < e.changedTouches.length; i++) {
-            if (e.changedTouches[i].identifier === this.joyTouchId) resetSwipe();
+            if (e.changedTouches[i].identifier === this.joyTouchId) endSwipe();
           }
         }, { passive: false });
 
-        window.addEventListener("touchcancel", resetSwipe, { passive: false });
+        window.addEventListener("touchcancel", () => {
+          lastTapQuick = false;
+          resetSwipe();
+        }, { passive: false });
 
         // Desktop preview mouse-swipe support when ?touch=1 is active
         if (forceTouch) {
           let mouseSwipeActive = false;
           surface.addEventListener("mousedown", (e) => {
             if (e.button !== 0) return;
-            this.joyOriginX = e.clientX;
-            this.joyOriginY = e.clientY;
+            startSwipe(e.clientX, e.clientY);
             mouseSwipeActive = true;
           });
           window.addEventListener("mousemove", (e) => {
@@ -192,7 +241,7 @@
           window.addEventListener("mouseup", () => {
             if (!mouseSwipeActive) return;
             mouseSwipeActive = false;
-            resetSwipe();
+            endSwipe();
           });
         }
       }
