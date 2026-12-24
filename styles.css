@@ -369,9 +369,9 @@ html, body {
 
 .hud-center {
   position: fixed;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
+  top: 14px;
+  left: 16px;
+  transform: none;
   display: flex;
   align-items: center;
   gap: 11px;
@@ -543,17 +543,29 @@ html, body {
 }
 
 .pause-icon-btn {
-  width: 36px;
-  height: 36px;
+  position: fixed;
+  top: 58px;
+  left: 16px;
+  z-index: 12;
+  pointer-events: auto;
+  width: 34px;
+  height: 34px;
   padding: 0;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(8, 25, 42, 0.72);
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: rgba(255, 255, 255, 0.72);
+  box-shadow: none;
+}
+
+.pause-icon-btn:hover,
+.pause-icon-btn:active {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.55);
   color: #fff;
-  box-shadow: 0 4px 14px rgba(4, 18, 32, 0.34);
 }
 
 .pause-toggles {
@@ -696,7 +708,7 @@ button:focus-visible,
 /* Radar */
 .radar-wrap {
   position: fixed;
-  top: 122px;
+  top: 82px;
   right: 16px;
   bottom: auto;
   width: 156px;
@@ -1192,10 +1204,11 @@ button:focus-visible,
 @media (min-width: 1600px) {
   /* Subtle TV overscan safe-area breathing margin */
   .hud-vitals { top: 28px; left: 32px; }
-  .hud-center { top: 28px; }
+  .hud-center { top: 28px; left: 32px; transform: none; }
+  .pause-icon-btn { top: 74px; left: 32px; }
   .hud-right-wrap { top: 28px; right: 32px; }
   .hud-bottom-left { bottom: 28px; left: 32px; }
-  .radar-wrap { top: 136px; right: 32px; bottom: auto; }
+  .radar-wrap { top: 96px; right: 32px; bottom: auto; }
 }
 
 /* Multiplayer Lobby Modal */
@@ -1420,6 +1433,8 @@ body.has-controller #touch-controls {
 /* Very small compact HOSTILES / BASES / SCORE pill on mobile/touch view */
 body.has-touch .hud-center {
   top: max(8px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  transform: none;
   padding: 2px 7px;
   gap: 6px;
   border-radius: 8px;
@@ -1450,8 +1465,10 @@ body.has-touch .hud-right-wrap {
 }
 
 body.has-touch .pause-icon-btn {
-  width: 34px;
-  height: 34px;
+  top: max(36px, calc(env(safe-area-inset-top) + 28px));
+  left: max(10px, env(safe-area-inset-left));
+  width: 32px;
+  height: 32px;
 }
 
 body.has-touch .hud-bottom-left {
@@ -1461,7 +1478,7 @@ body.has-touch .hud-bottom-left {
 body.has-touch .radar-wrap {
   width: 84px;
   height: 84px;
-  top: max(50px, calc(env(safe-area-inset-top) + 42px));
+  top: max(8px, env(safe-area-inset-top));
   bottom: auto;
   right: max(10px, env(safe-area-inset-right));
 }
@@ -1589,9 +1606,13 @@ body.has-touch .radar-wrap {
   .radar-wrap {
     width: 78px;
     height: 78px;
-    top: max(50px, calc(env(safe-area-inset-top) + 42px));
+    top: max(8px, env(safe-area-inset-top));
     bottom: auto;
     right: max(10px, env(safe-area-inset-right));
+  }
+  .pause-icon-btn {
+    top: max(36px, calc(env(safe-area-inset-top) + 28px));
+    left: max(8px, env(safe-area-inset-left));
   }
   .controls-hint,
   .desktop-ctrl-switch,

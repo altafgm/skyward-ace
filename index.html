@@ -21,7 +21,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <link rel="icon" type="image/png" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=20261224bk" />
+  <link rel="stylesheet" href="styles.css?v=20261224bm" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
@@ -119,7 +119,15 @@
       <div id="combo-pill" class="combo-pill hidden">×2</div>
     </div>
 
-    <!-- Top Right: Ordnance & Utility Controls -->
+    <!-- Transparent Pause Button placed left below Hostiles dashboard -->
+    <button id="btn-pause" class="icon-btn pause-icon-btn" type="button" title="Pause (P / Esc)" aria-label="Pause Game">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <rect x="6" y="4" width="4.5" height="16" rx="1.2"></rect>
+        <rect x="13.5" y="4" width="4.5" height="16" rx="1.2"></rect>
+      </svg>
+    </button>
+
+    <!-- Top Right: Ordnance & Gamepad Badge -->
     <div class="hud-right-wrap">
       <div class="hud-panel hud-ordnance">
         <div class="ordnance-header">
@@ -130,12 +138,6 @@
       </div>
       <div class="hud-actions">
         <span id="pad-badge" class="icon-btn pad-badge hidden" aria-label="Gamepad Connected">PAD</span>
-        <button id="btn-pause" class="icon-btn pause-icon-btn" type="button" title="Pause (P / Esc)" aria-label="Pause Game">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <rect x="6" y="4" width="4.5" height="16" rx="1.2"></rect>
-            <rect x="13.5" y="4" width="4.5" height="16" rx="1.2"></rect>
-          </svg>
-        </button>
       </div>
     </div>
 
