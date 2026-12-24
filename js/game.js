@@ -90,7 +90,6 @@
 
   const canvas = document.getElementById("game-canvas");
   const ctx =
-    canvas.getContext("2d", { alpha: false, desynchronized: true }) ||
     canvas.getContext("2d", { alpha: false }) ||
     canvas.getContext("2d");
   const radarCanvas = document.getElementById("radar-canvas");

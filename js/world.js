@@ -81,24 +81,24 @@
       id: "night",
       label: "NIGHT",
       banner: "NIGHT OPS",
-      oceanTop: [14, 34, 68],
-      oceanMid: [9, 22, 48],
-      oceanBot: [4, 11, 28],
-      sunColor: [186, 214, 255],
-      sunAlpha: 0.14,
-      sand: [104, 108, 122],
-      grass: [34, 68, 56],
-      treeA: [22, 48, 42],
-      treeB: [28, 58, 48],
-      reef: [32, 92, 124],
-      foam: [148, 184, 220],
-      cloudTop: [110, 134, 172],
-      cloudMid: [54, 72, 106],
-      cloudShadow: [2, 8, 22],
-      ambient: [6, 18, 48],
-      ambientAlpha: 0.26,
-      glint: [186, 224, 255],
-      glintAlpha: 0.12,
+      oceanTop: [28, 66, 118],
+      oceanMid: [20, 48, 92],
+      oceanBot: [14, 34, 68],
+      sunColor: [204, 228, 255],
+      sunAlpha: 0.24,
+      sand: [142, 148, 166],
+      grass: [50, 96, 82],
+      treeA: [34, 72, 62],
+      treeB: [44, 88, 76],
+      reef: [52, 134, 168],
+      foam: [186, 214, 240],
+      cloudTop: [148, 174, 214],
+      cloudMid: [88, 112, 152],
+      cloudShadow: [12, 24, 48],
+      ambient: [24, 52, 98],
+      ambientAlpha: 0.08,
+      glint: [204, 234, 255],
+      glintAlpha: 0.22,
       rain: 0,
       snow: 0,
       nightGlow: 1.0,
@@ -594,10 +594,10 @@
         bctx.fillRect(0, 0, bw, bh);
         return this._bgCanvas;
       } else if (this.theater === "land") {
-        const night = pal.nightGlow * 0.55;
-        bg.addColorStop(0, rgba(lerpRgb([178, 134, 92], [44, 38, 48], night), 1));
-        bg.addColorStop(0.5, rgba(lerpRgb([148, 108, 72], [32, 30, 42], night), 1));
-        bg.addColorStop(1, rgba(lerpRgb([108, 82, 58], [20, 20, 32], night), 1));
+        const night = pal.nightGlow * 0.42;
+        bg.addColorStop(0, rgba(lerpRgb([178, 134, 92], [68, 74, 98], night), 1));
+        bg.addColorStop(0.5, rgba(lerpRgb([148, 108, 72], [52, 58, 82], night), 1));
+        bg.addColorStop(1, rgba(lerpRgb([108, 82, 58], [38, 44, 66], night), 1));
         bctx.fillStyle = bg;
         bctx.fillRect(0, 0, bw, bh);
         const sunGrad = bctx.createRadialGradient(bw * 0.16, bh * 0.12, 6, bw * 0.16, bh * 0.12, Math.max(bw, bh) * 0.68);
@@ -632,7 +632,7 @@
       const bgCanvas = this._ensureBackdropCache(viewW, viewH);
       ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (bgCanvas) {
+      if (bgCanvas && bgCanvas.width > 0 && bgCanvas.height > 0) {
         ctx.drawImage(bgCanvas, 0, 0, viewW, viewH);
       } else {
         ctx.fillStyle = this.theater === "space" ? "#050b1d" : this.theater === "land" ? "#946c48" : rgba(pal.oceanMid, 1);
@@ -676,7 +676,7 @@
       const startY = Math.floor((viewY - halfH) / gridStep) * gridStep;
       const endY = viewY + halfH;
 
-      ctx.strokeStyle = "rgba(186, 230, 253, 0.08)";
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.11)";
       ctx.lineWidth = 1;
       ctx.beginPath();
       for (let gx = startX; gx <= endX; gx += gridStep) {
