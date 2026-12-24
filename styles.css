@@ -388,7 +388,7 @@ html, body {
 
 .stat-k {
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9.5px;
   letter-spacing: 0.1em;
   color: var(--muted);
 }
@@ -544,7 +544,7 @@ html, body {
 
 .pause-icon-btn {
   position: fixed;
-  top: 58px;
+  top: 62px;
   left: 16px;
   z-index: 12;
   pointer-events: auto;
@@ -1624,7 +1624,7 @@ body.has-touch .radar-wrap {
   }
 }
 
-/* Compact phone landscape landing page */
+/* Compact 800x450 iframe & phone landscape landing page */
 @media (max-height: 520px) and (max-width: 960px) {
   .overlay {
     padding: 8px 14px;
@@ -1663,24 +1663,29 @@ body.has-touch .radar-wrap {
     gap: 6px;
   }
   .switch-btn {
-    padding: 6px 9px;
-    font-size: 10px;
+    padding: 6px 10px;
+    font-size: 11px;
   }
   .pilot-input {
-    width: 104px;
-    padding: 6px 9px;
-    font-size: 10px;
+    width: 112px;
+    padding: 6px 10px;
+    font-size: 11px;
   }
   .launch-btn {
     padding: 8px 18px;
-    font-size: 12px;
+    font-size: 13px;
   }
   .secondary-btn {
-    padding: 7px 11px;
-    font-size: 10px;
+    padding: 7px 12px;
+    font-size: 11px;
   }
   .start-footer {
-    font-size: 9px;
+    font-size: 11px;
+  }
+  .radar-wrap {
+    width: 116px;
+    height: 116px;
+    top: 78px;
   }
 }
 

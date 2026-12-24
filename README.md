@@ -19,8 +19,8 @@ node server.js
 Open `http://127.0.0.1:8765/` (or `http://<your-lan-ip>:8765/` on phones/tablets on the same Wi-Fi).
 
 ## Package for CrazyGames
-Run the clean upload packager to generate `dist/skyward-ace-crazygames.zip` (excludes `server.js`, `.git`, `backups/`, `manifest.json`, and `sw.js`):
+Run the clean upload packager to generate both an **uncompressed folder** (`dist/skyward-ace-crazygames/`, ready to drag-and-drop onto CrazyGames Developer Portal) and `dist/skyward-ace-crazygames.zip`:
 ```bash
 ./build_crazygames.sh
 ```
-Upload `dist/skyward-ace-crazygames.zip` at `https://developer.crazygames.com/`.
+Drag and drop **`dist/skyward-ace-crazygames/`** at `https://developer.crazygames.com/` (or test it in `https://developer.crazygames.com/qatool`).

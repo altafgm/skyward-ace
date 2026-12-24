@@ -314,6 +314,19 @@
       this._updateMusicGain();
     }
 
+    setSuspended(flag) {
+      if (this.customAudio) {
+        if (flag) this.customAudio.pause();
+        else if (!this.muted && !this.musicMuted) this.customAudio.play().catch(() => {});
+      }
+      if (!this.ctx) return;
+      if (flag && this.ctx.state === "running") {
+        this.ctx.suspend().catch(() => {});
+      } else if (!flag && !this.muted && this.ctx.state === "suspended") {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+
     toggleMute() {
       this.setMuted(!this.muted);
       return this.muted;

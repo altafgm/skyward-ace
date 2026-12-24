@@ -1450,6 +1450,8 @@
 
   // Input listeners
   window.addEventListener("keydown", (e) => {
+    // Allow browser shortcuts (Ctrl/Cmd+W, Ctrl/Cmd+R, etc.) undisturbed
+    if (e.ctrlKey || e.metaKey) return;
     // Allow normal typing inside callsign input
     if (document.activeElement === pilotNameInput) {
       if (e.key === "Escape") pilotNameInput.blur();
@@ -1460,6 +1462,8 @@
       e.preventDefault();
     }
     keys[k] = true;
+    // AZERTY convenience: Z key also acts as W throttle alongside Arrow keys
+    if (k === "z" || e.code === "KeyW") keys["w"] = true;
 
     if (!leaderboardOverlay.classList.contains("hidden")) {
       if (k === "escape" || k === "enter") closeLeaderboard();
@@ -1498,13 +1502,28 @@
   });
 
   window.addEventListener("keyup", (e) => {
-    keys[e.key.toLowerCase()] = false;
+    const k = e.key.toLowerCase();
+    keys[k] = false;
+    if (k === "z" || e.code === "KeyW") keys["w"] = false;
   });
 
-  window.addEventListener("blur", () => {
+  function clearInputsAndSilence() {
     for (const k in keys) keys[k] = false;
     mouse.down = false;
     mouse.rightDown = false;
+    sound.updateEngine(false, 0.5, false);
+  }
+
+  window.addEventListener("blur", clearInputsAndSilence);
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      clearInputsAndSilence();
+      sound.setSuspended(true);
+      if (mode === "playing") togglePause(true);
+    } else {
+      sound.setSuspended(false);
+    }
   });
 
   canvas.addEventListener("mousemove", (e) => {
