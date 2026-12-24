@@ -931,13 +931,13 @@
       document.activeElement.blur();
     }
     try { window.focus(); canvas.focus({ preventScroll: true }); } catch (e) {}
-    console.info("[SKYWARD_BOOT_RUN]", {
+    console.log("[SKYWARD_BOOT_RUN]", {
       inIframe: window.self !== window.top,
       cgEnv: typeof CG !== "undefined" ? CG.getEnvironment() : "none",
       controlMode,
       touchEnabled: controller.touchEnabled,
       padConnected: controller.connected,
-      hasFocus: document.hasFocus(),
+      hasFocus: typeof document.hasFocus === "function" ? document.hasFocus() : null,
       activeEl: document.activeElement ? document.activeElement.tagName + "#" + document.activeElement.id : "none",
     });
     if (typeof CG !== "undefined") CG.gameplayStart();
@@ -1497,7 +1497,7 @@
 
   function onKeyDown(e) {
     if (!e.repeat) {
-      console.info("[SKYWARD_KEY]", {
+      console.log("[SKYWARD_KEY]", {
         ev: "down",
         key: e.key,
         code: e.code,
@@ -1506,7 +1506,7 @@
         meta: e.metaKey,
         mode,
         controlMode,
-        hasFocus: document.hasFocus(),
+        hasFocus: typeof document.hasFocus === "function" ? document.hasFocus() : null,
         activeEl: document.activeElement ? document.activeElement.tagName + "#" + document.activeElement.id : "none",
         padActive: controller.state.active,
       });
@@ -1565,7 +1565,7 @@
   }
 
   function onKeyUp(e) {
-    console.info("[SKYWARD_KEY]", {
+    console.log("[SKYWARD_KEY]", {
       ev: "up",
       key: e.key,
       code: e.code,
@@ -1584,8 +1584,9 @@
 
   function clearInputsAndSilence(reason = "blur") {
     const held = Object.keys(keys).filter((k) => keys[k]);
+    const hasFocus = typeof document.hasFocus === "function" ? document.hasFocus() : null;
     if (held.length || mode === "playing") {
-      console.info("[SKYWARD_FOCUS]", { reason, mode, heldKeysCleared: held, hasFocus: document.hasFocus() });
+      console.log("[SKYWARD_FOCUS]", { reason, mode, heldKeysCleared: held, hasFocus });
     }
     for (const k in keys) keys[k] = false;
     mouse.down = false;
@@ -1601,7 +1602,7 @@
       sound.setSuspended(true);
       if (mode === "playing") togglePause(true);
     } else {
-      console.info("[SKYWARD_FOCUS]", { reason: "tab_visible", mode, hasFocus: document.hasFocus() });
+      console.log("[SKYWARD_FOCUS]", { reason: "tab_visible", mode, hasFocus: typeof document.hasFocus === "function" ? document.hasFocus() : null });
       sound.setSuspended(false);
     }
   });
@@ -2168,7 +2169,7 @@
     if (steerSig !== p._lastDebugSteerSig) {
       p._lastDebugSteerSig = steerSig;
       if (activeSteerKeys.length || Math.abs(turnInput) > 0.05) {
-        console.info("[SKYWARD_STEER]", {
+        console.log("[SKYWARD_STEER]", {
           keys: activeSteerKeys,
           turnInput: +turnInput.toFixed(2),
           controlMode,

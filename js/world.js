@@ -81,24 +81,24 @@
       id: "night",
       label: "NIGHT",
       banner: "NIGHT OPS",
-      oceanTop: [28, 66, 118],
-      oceanMid: [20, 48, 92],
-      oceanBot: [14, 34, 68],
-      sunColor: [204, 228, 255],
-      sunAlpha: 0.24,
-      sand: [142, 148, 166],
-      grass: [50, 96, 82],
-      treeA: [34, 72, 62],
-      treeB: [44, 88, 76],
-      reef: [52, 134, 168],
-      foam: [186, 214, 240],
-      cloudTop: [148, 174, 214],
-      cloudMid: [88, 112, 152],
-      cloudShadow: [12, 24, 48],
-      ambient: [24, 52, 98],
-      ambientAlpha: 0.08,
-      glint: [204, 234, 255],
-      glintAlpha: 0.22,
+      oceanTop: [36, 82, 142],
+      oceanMid: [26, 62, 114],
+      oceanBot: [18, 44, 86],
+      sunColor: [210, 234, 255],
+      sunAlpha: 0.28,
+      sand: [148, 154, 174],
+      grass: [54, 102, 88],
+      treeA: [38, 78, 66],
+      treeB: [48, 94, 80],
+      reef: [56, 142, 176],
+      foam: [192, 220, 244],
+      cloudTop: [154, 180, 220],
+      cloudMid: [94, 118, 158],
+      cloudShadow: [14, 28, 54],
+      ambient: [28, 60, 110],
+      ambientAlpha: 0.05,
+      glint: [210, 238, 255],
+      glintAlpha: 0.24,
       rain: 0,
       snow: 0,
       nightGlow: 1.0,
@@ -107,24 +107,24 @@
       id: "rain",
       label: "RAIN",
       banner: "STORM FRONT",
-      oceanTop: [40, 72, 92],
-      oceanMid: [28, 54, 74],
-      oceanBot: [16, 36, 52],
-      sunColor: [168, 198, 218],
-      sunAlpha: 0.1,
+      oceanTop: [46, 82, 106],
+      oceanMid: [34, 64, 88],
+      oceanBot: [24, 50, 72],
+      sunColor: [180, 210, 230],
+      sunAlpha: 0.14,
       sand: [146, 142, 124],
-      grass: [48, 96, 68],
-      treeA: [32, 72, 50],
-      treeB: [42, 86, 58],
-      reef: [48, 118, 126],
+      grass: [52, 102, 74],
+      treeA: [36, 78, 54],
+      treeB: [46, 92, 62],
+      reef: [52, 126, 136],
       foam: [198, 222, 232],
-      cloudTop: [148, 168, 186],
-      cloudMid: [92, 112, 132],
-      cloudShadow: [10, 20, 32],
-      ambient: [30, 52, 72],
-      ambientAlpha: 0.16,
+      cloudTop: [154, 174, 192],
+      cloudMid: [98, 118, 138],
+      cloudShadow: [14, 26, 40],
+      ambient: [36, 62, 88],
+      ambientAlpha: 0.1,
       glint: [186, 218, 232],
-      glintAlpha: 0.14,
+      glintAlpha: 0.16,
       rain: 1.0,
       snow: 0,
       nightGlow: 0.5,
@@ -546,98 +546,89 @@
       return maxCover;
     }
 
-    _ensureBackdropCache(viewW, viewH) {
+    _drawBackdrop(ctx, viewW, viewH) {
       const pal = this.palette;
-      const bw = Math.max(256, Math.round(viewW * 0.5));
-      const bh = Math.max(144, Math.round(viewH * 0.5));
-      // Quantize palette key so smooth season blends refresh ~1-2x/sec instead of 120x/sec
+      const w = Math.max(1, Math.round(viewW));
+      const h = Math.max(1, Math.round(viewH));
+      // Quantize palette key so gradients rebuild ~1-2x/sec cleanly with zero offscreen canvas GPU eviction!
       const q = (v) => Math.round(v * 0.5) * 2;
       const key =
         this.theater === "space"
-          ? `space:${bw}x${bh}`
+          ? `space:${w}x${h}`
           : this.theater === "land"
-          ? `land:${bw}x${bh}:${q(pal.nightGlow * 20)}:${q(pal.ambientAlpha * 40)}`
-          : `ocean:${bw}x${bh}:${q(pal.oceanTop[0])},${q(pal.oceanTop[1])},${q(pal.oceanTop[2])}:${q(pal.oceanBot[0])},${q(pal.oceanBot[1])},${q(pal.oceanBot[2])}:${q(pal.sunAlpha * 40)}:${q(pal.ambientAlpha * 40)}`;
-      if (this._bgCanvas && this._bgKey === key) return this._bgCanvas;
-      this._bgKey = key;
-      if (!this._bgCanvas && typeof document !== "undefined") {
-        this._bgCanvas = document.createElement("canvas");
-        this._bgCtx = this._bgCanvas.getContext("2d", { alpha: false });
-      }
-      if (!this._bgCanvas || !this._bgCtx) return null;
-      if (this._bgCanvas.width !== bw || this._bgCanvas.height !== bh) {
-        this._bgCanvas.width = bw;
-        this._bgCanvas.height = bh;
-      }
-      const bctx = this._bgCtx;
-      const bg = bctx.createLinearGradient(0, 0, bw * 0.6, bh);
-      if (this.theater === "space") {
-        // Clean dark deep-space void with subtle nebula washes (no drawn spiral galaxies or static background stars)
-        bg.addColorStop(0, "#02040a");
-        bg.addColorStop(0.5, "#050716");
-        bg.addColorStop(1, "#010207");
-        bctx.fillStyle = bg;
-        bctx.fillRect(0, 0, bw, bh);
+          ? `land:${w}x${h}:${q(pal.nightGlow * 20)}:${q(pal.sunAlpha * 40)}`
+          : `ocean:${w}x${h}:${q(pal.oceanTop[0])},${q(pal.oceanTop[1])},${q(pal.oceanTop[2])}:${q(pal.oceanBot[0])},${q(pal.oceanBot[1])},${q(pal.oceanBot[2])}:${q(pal.sunAlpha * 40)}`;
 
-        const n1 = bctx.createRadialGradient(bw * 0.22, bh * 0.26, 4, bw * 0.22, bh * 0.26, Math.max(bw, bh) * 0.48);
-        n1.addColorStop(0, "rgba(109, 40, 217, 0.2)");
-        n1.addColorStop(0.5, "rgba(49, 46, 129, 0.1)");
-        n1.addColorStop(1, "rgba(0,0,0,0)");
-        bctx.fillStyle = n1;
-        bctx.fillRect(0, 0, bw, bh);
+      if (!this._gradCache || this._bgKey !== key) {
+        this._bgKey = key;
+        const bg = ctx.createLinearGradient(0, 0, w * 0.6, h);
+        let sunGrad = null;
+        let neb1 = null;
+        let neb2 = null;
 
-        const n2 = bctx.createRadialGradient(bw * 0.78, bh * 0.72, 4, bw * 0.78, bh * 0.72, Math.max(bw, bh) * 0.42);
-        n2.addColorStop(0, "rgba(136, 19, 55, 0.16)");
-        n2.addColorStop(0.5, "rgba(59, 7, 100, 0.08)");
-        n2.addColorStop(1, "rgba(0,0,0,0)");
-        bctx.fillStyle = n2;
-        bctx.fillRect(0, 0, bw, bh);
-        return this._bgCanvas;
-      } else if (this.theater === "land") {
-        const night = pal.nightGlow * 0.42;
-        bg.addColorStop(0, rgba(lerpRgb([178, 134, 92], [68, 74, 98], night), 1));
-        bg.addColorStop(0.5, rgba(lerpRgb([148, 108, 72], [52, 58, 82], night), 1));
-        bg.addColorStop(1, rgba(lerpRgb([108, 82, 58], [38, 44, 66], night), 1));
-        bctx.fillStyle = bg;
-        bctx.fillRect(0, 0, bw, bh);
-        const sunGrad = bctx.createRadialGradient(bw * 0.16, bh * 0.12, 6, bw * 0.16, bh * 0.12, Math.max(bw, bh) * 0.68);
-        sunGrad.addColorStop(0, rgba(pal.sunColor, pal.sunAlpha));
-        sunGrad.addColorStop(0.35, rgba(pal.sunColor, pal.sunAlpha * 0.42));
-        sunGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
-        bctx.fillStyle = sunGrad;
-        bctx.fillRect(0, 0, bw, bh);
-      } else {
-        bg.addColorStop(0, rgba(pal.oceanTop, 1));
-        bg.addColorStop(0.45, rgba(pal.oceanMid, 1));
-        bg.addColorStop(1, rgba(pal.oceanBot, 1));
-        bctx.fillStyle = bg;
-        bctx.fillRect(0, 0, bw, bh);
-        const sunGrad = bctx.createRadialGradient(bw * 0.16, bh * 0.12, 6, bw * 0.16, bh * 0.12, Math.max(bw, bh) * 0.68);
-        sunGrad.addColorStop(0, rgba(pal.sunColor, pal.sunAlpha));
-        sunGrad.addColorStop(0.35, rgba(pal.sunColor, pal.sunAlpha * 0.42));
-        sunGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
-        bctx.fillStyle = sunGrad;
-        bctx.fillRect(0, 0, bw, bh);
+        if (this.theater === "space") {
+          bg.addColorStop(0, "#02040a");
+          bg.addColorStop(0.5, "#050716");
+          bg.addColorStop(1, "#010207");
+
+          neb1 = ctx.createRadialGradient(w * 0.22, h * 0.26, 4, w * 0.22, h * 0.26, Math.max(w, h) * 0.48);
+          neb1.addColorStop(0, "rgba(109, 40, 217, 0.2)");
+          neb1.addColorStop(0.5, "rgba(49, 46, 129, 0.1)");
+          neb1.addColorStop(1, "rgba(0,0,0,0)");
+
+          neb2 = ctx.createRadialGradient(w * 0.78, h * 0.72, 4, w * 0.78, h * 0.72, Math.max(w, h) * 0.42);
+          neb2.addColorStop(0, "rgba(136, 19, 55, 0.16)");
+          neb2.addColorStop(0.5, "rgba(59, 7, 100, 0.08)");
+          neb2.addColorStop(1, "rgba(0,0,0,0)");
+        } else if (this.theater === "land") {
+          const night = pal.nightGlow * 0.42;
+          bg.addColorStop(0, rgba(lerpRgb([178, 134, 92], [78, 86, 114], night), 1));
+          bg.addColorStop(0.5, rgba(lerpRgb([148, 108, 72], [62, 70, 96], night), 1));
+          bg.addColorStop(1, rgba(lerpRgb([108, 82, 58], [46, 54, 78], night), 1));
+
+          sunGrad = ctx.createRadialGradient(w * 0.16, h * 0.12, 6, w * 0.16, h * 0.12, Math.max(w, h) * 0.68);
+          sunGrad.addColorStop(0, rgba(pal.sunColor, pal.sunAlpha));
+          sunGrad.addColorStop(0.35, rgba(pal.sunColor, pal.sunAlpha * 0.42));
+          sunGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+        } else {
+          bg.addColorStop(0, rgba(pal.oceanTop, 1));
+          bg.addColorStop(0.45, rgba(pal.oceanMid, 1));
+          bg.addColorStop(1, rgba(pal.oceanBot, 1));
+
+          sunGrad = ctx.createRadialGradient(w * 0.16, h * 0.12, 6, w * 0.16, h * 0.12, Math.max(w, h) * 0.68);
+          sunGrad.addColorStop(0, rgba(pal.sunColor, pal.sunAlpha));
+          sunGrad.addColorStop(0.35, rgba(pal.sunColor, pal.sunAlpha * 0.42));
+          sunGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+        }
+        this._gradCache = { bg, sunGrad, neb1, neb2 };
       }
-      // Bake seasonal ambient wash into cached backdrop (eliminates full-screen per-frame overdraw!)
-      if (pal.ambientAlpha > 0.004) {
-        bctx.fillStyle = rgba(pal.ambient, pal.ambientAlpha * 0.9);
-        bctx.fillRect(0, 0, bw, bh);
+
+      const gc = this._gradCache;
+      ctx.fillStyle = gc.bg;
+      ctx.fillRect(0, 0, viewW, viewH);
+      if (gc.neb1) {
+        ctx.fillStyle = gc.neb1;
+        ctx.fillRect(0, 0, viewW, viewH);
       }
-      return this._bgCanvas;
+      if (gc.neb2) {
+        ctx.fillStyle = gc.neb2;
+        ctx.fillRect(0, 0, viewW, viewH);
+      }
+      if (gc.sunGrad) {
+        ctx.fillStyle = gc.sunGrad;
+        ctx.fillRect(0, 0, viewW, viewH);
+      }
+      if (this.theater !== "space" && pal.ambientAlpha > 0.004) {
+        ctx.fillStyle = rgba(pal.ambient, pal.ambientAlpha * 0.85);
+        ctx.fillRect(0, 0, viewW, viewH);
+      }
     }
 
     drawOcean(ctx, viewX, viewY, viewW, viewH, zoom, time, dpr = 1) {
       const pal = this.palette;
-      const bgCanvas = this._ensureBackdropCache(viewW, viewH);
       ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (bgCanvas && bgCanvas.width > 0 && bgCanvas.height > 0) {
-        ctx.drawImage(bgCanvas, 0, 0, viewW, viewH);
-      } else {
-        ctx.fillStyle = this.theater === "space" ? "#050b1d" : this.theater === "land" ? "#946c48" : rgba(pal.oceanMid, 1);
-        ctx.fillRect(0, 0, viewW, viewH);
-      }
+      this._drawBackdrop(ctx, viewW, viewH);
 
       if (this.theater === "space") {
         // Batched twinkling parallax stars (zero per-star beginPath/arc!)
