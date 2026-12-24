@@ -931,15 +931,6 @@
       document.activeElement.blur();
     }
     try { window.focus(); canvas.focus({ preventScroll: true }); } catch (e) {}
-    console.log("[SKYWARD_BOOT_RUN]", {
-      inIframe: window.self !== window.top,
-      cgEnv: typeof CG !== "undefined" ? CG.getEnvironment() : "none",
-      controlMode,
-      touchEnabled: controller.touchEnabled,
-      padConnected: controller.connected,
-      hasFocus: typeof document.hasFocus === "function" ? document.hasFocus() : null,
-      activeEl: document.activeElement ? document.activeElement.tagName + "#" + document.activeElement.id : "none",
-    });
     if (typeof CG !== "undefined") CG.gameplayStart();
     pilotCallsign = (pilotNameInput.value.trim() || pilotCallsign || "ACE-1").toUpperCase().slice(0, 12);
     localStorage.setItem(CALLSIGN_KEY, pilotCallsign);
@@ -1496,21 +1487,6 @@
   });
 
   function onKeyDown(e) {
-    if (!e.repeat) {
-      console.log("[SKYWARD_KEY]", {
-        ev: "down",
-        key: e.key,
-        code: e.code,
-        keyCode: e.keyCode,
-        ctrl: e.ctrlKey,
-        meta: e.metaKey,
-        mode,
-        controlMode,
-        hasFocus: typeof document.hasFocus === "function" ? document.hasFocus() : null,
-        activeEl: document.activeElement ? document.activeElement.tagName + "#" + document.activeElement.id : "none",
-        padActive: controller.state.active,
-      });
-    }
     // Allow browser shortcuts (Ctrl/Cmd+W, Ctrl/Cmd+R, etc.) undisturbed
     if (e.ctrlKey || e.metaKey) return;
     // Allow normal typing inside callsign input
@@ -1565,13 +1541,6 @@
   }
 
   function onKeyUp(e) {
-    console.log("[SKYWARD_KEY]", {
-      ev: "up",
-      key: e.key,
-      code: e.code,
-      keyCode: e.keyCode,
-      mode,
-    });
     const k = e.key ? e.key.toLowerCase() : "";
     const mappedCode = CODE_KEY_MAP[e.code] || KEYCODE_MAP[e.keyCode || e.which];
     if (k) keys[k] = false;
@@ -1582,27 +1551,21 @@
   document.addEventListener("keydown", onKeyDown, { capture: true });
   document.addEventListener("keyup", onKeyUp, { capture: true });
 
-  function clearInputsAndSilence(reason = "blur") {
-    const held = Object.keys(keys).filter((k) => keys[k]);
-    const hasFocus = typeof document.hasFocus === "function" ? document.hasFocus() : null;
-    if (held.length || mode === "playing") {
-      console.log("[SKYWARD_FOCUS]", { reason, mode, heldKeysCleared: held, hasFocus });
-    }
+  function clearInputsAndSilence() {
     for (const k in keys) keys[k] = false;
     mouse.down = false;
     mouse.rightDown = false;
     sound.updateEngine(false, 0.5, false);
   }
 
-  window.addEventListener("blur", () => clearInputsAndSilence("window_blur"));
+  window.addEventListener("blur", clearInputsAndSilence);
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      clearInputsAndSilence("tab_hidden");
+      clearInputsAndSilence();
       sound.setSuspended(true);
       if (mode === "playing") togglePause(true);
     } else {
-      console.log("[SKYWARD_FOCUS]", { reason: "tab_visible", mode, hasFocus: typeof document.hasFocus === "function" ? document.hasFocus() : null });
       sound.setSuspended(false);
     }
   });
@@ -2162,21 +2125,6 @@
     } else {
       if (keys["a"] || keys["arrowleft"]) turnInput -= 1;
       if (keys["d"] || keys["arrowright"]) turnInput += 1;
-    }
-
-    const activeSteerKeys = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].filter((k) => keys[k]);
-    const steerSig = `${activeSteerKeys.join(",")}|${Math.round(turnInput * 10)}|${padState.active ? 1 : 0}`;
-    if (steerSig !== p._lastDebugSteerSig) {
-      p._lastDebugSteerSig = steerSig;
-      if (activeSteerKeys.length || Math.abs(turnInput) > 0.05) {
-        console.log("[SKYWARD_STEER]", {
-          keys: activeSteerKeys,
-          turnInput: +turnInput.toFixed(2),
-          controlMode,
-          padActive: padState.active,
-          padHasVector: padState.hasVector,
-        });
-      }
     }
 
     // Soft return nudge if flying outside combat sector
