@@ -1467,13 +1467,26 @@
     ShiftRight: "shift",
   };
 
+  const KEYCODE_MAP = {
+    87: "w",
+    65: "a",
+    83: "s",
+    68: "d",
+    38: "arrowup",
+    40: "arrowdown",
+    37: "arrowleft",
+    39: "arrowright",
+    32: " ",
+    16: "shift",
+  };
+
   window.addEventListener("pointerdown", (e) => {
     if (e.target !== pilotNameInput) {
-      try { window.focus(); } catch (err) {}
+      try { window.focus(); canvas.focus({ preventScroll: true }); } catch (err) {}
     }
   });
 
-  window.addEventListener("keydown", (e) => {
+  function onKeyDown(e) {
     // Allow browser shortcuts (Ctrl/Cmd+W, Ctrl/Cmd+R, etc.) undisturbed
     if (e.ctrlKey || e.metaKey) return;
     // Allow normal typing inside callsign input
@@ -1482,7 +1495,7 @@
       return;
     }
     const k = e.key ? e.key.toLowerCase() : "";
-    const mappedCode = CODE_KEY_MAP[e.code];
+    const mappedCode = CODE_KEY_MAP[e.code] || KEYCODE_MAP[e.keyCode || e.which];
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k) || mappedCode === " " || (mappedCode && mappedCode.startsWith("arrow"))) {
       e.preventDefault();
     }
@@ -1525,15 +1538,18 @@
     } else if (k === "n" || e.code === "KeyN") {
       if (waveClearDelay > 0 && enemies.length === 0) launchNextWaveNow();
     }
-  }, { capture: true });
+  }
 
-  window.addEventListener("keyup", (e) => {
+  function onKeyUp(e) {
     const k = e.key ? e.key.toLowerCase() : "";
-    const mappedCode = CODE_KEY_MAP[e.code];
+    const mappedCode = CODE_KEY_MAP[e.code] || KEYCODE_MAP[e.keyCode || e.which];
     if (k) keys[k] = false;
     if (mappedCode) keys[mappedCode] = false;
     if (k === "z") keys["w"] = false;
-  }, { capture: true });
+  }
+
+  document.addEventListener("keydown", onKeyDown, { capture: true });
+  document.addEventListener("keyup", onKeyUp, { capture: true });
 
   function clearInputsAndSilence() {
     for (const k in keys) keys[k] = false;
