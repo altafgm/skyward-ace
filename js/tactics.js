@@ -172,7 +172,7 @@
       player.alive &&
       pDist < 540 &&
       (playerAimDiff < 0.34 || (pDist < 340 && ourAspectFromPlayer < 0.9)) &&
-      (e.type === "ace" || player.lockTarget === e || pDist < 360);
+      (e.type === "ace" || e.type === "boss_ace" || player.lockTarget === e || pDist < 360);
 
     // Advance per-plane BFM timer
     e.bfmTimer = (e.bfmTimer || 0) - dt;
@@ -351,8 +351,9 @@
     } else {
       // Lead pursuit: aim ahead of target velocity for crisp gun solution
       const leadT = clamp(dist / e.spec.bulletSpeed, 0, 0.72);
-      const aimX = targetObj.x + Math.cos(targetAngle) * targetSpeed * leadT * (e.type === "ace" ? 0.92 : 0.55);
-      const aimY = targetObj.y + Math.sin(targetAngle) * targetSpeed * leadT * (e.type === "ace" ? 0.92 : 0.55);
+      const aimMult = e.type === "ace" || e.type === "boss_ace" ? 0.92 : 0.55;
+      const aimX = targetObj.x + Math.cos(targetAngle) * targetSpeed * leadT * aimMult;
+      const aimY = targetObj.y + Math.sin(targetAngle) * targetSpeed * leadT * aimMult;
       desiredAngle = Math.atan2(aimY - e.y, aimX - e.x);
       speedMult = 1.04;
       maneuverLabel = "LEAD";

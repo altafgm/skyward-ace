@@ -2282,76 +2282,82 @@
         }
       }
 
-      // Capture-First AI Priority (so enemies gain real map advantage!):
-      // 1) Aces prioritize capturing uncaptured (neutral) Islands & Vessels FIRST (fast 1.5s capture!),
-      //    then destroying player-captured Islands (5 hits) -> Warships (5 hits) -> hunting Player!
-      // 2) Scouts & Strikers also contest nearby uncaptured bases/units within 980px!
+      // Balanced Combat AI: Actively hunt & dogfight the user plane while contesting nearby bases/vessels!
+      const playerDist = player && player.alive ? Math.hypot(player.x - e.x, player.y - e.y) : Infinity;
+      const engagedWithPlayer =
+        player &&
+        player.alive &&
+        (e.type === "boss_ace" ||
+          playerDist < 720 ||
+          e.evadeRollCd > 0 ||
+          ((e.slotIdx || 0) % 2 === 0 && playerDist < 1450));
+
       let targetObj = player;
       let targetKind = "player";
-      if (isAceClass(e.type)) {
-        // Priority 1: Uncaptured (neutral) islands & vessels for map advantage
-        let capTarget = null;
-        let capDist = Infinity;
-        for (const isl of world.islands) {
-          if (isl.capturable && isl.owner === "neutral") {
-            const d = Math.hypot(isl.x - e.x, isl.y - e.y);
-            if (d < capDist) { capDist = d; capTarget = isl; targetKind = "capture_isl"; }
-          }
-        }
-        for (const s of fleet.ships) {
-          if (s.owner === "neutral") {
-            const d = Math.hypot(s.x - e.x, s.y - e.y);
-            if (d < capDist) { capDist = d; capTarget = s; targetKind = "capture_ship"; }
-          }
-        }
-        if (capTarget) {
-          targetObj = capTarget;
-        } else {
-          // Priority 2: Destroy player-captured islands (5 hits)
-          let bestIsl = null;
-          let bestIslD = Infinity;
+      if (!engagedWithPlayer) {
+        if (isAceClass(e.type)) {
+          // Capture nearby neutral bases/vessels (< 1200px) or raid nearby player bases (< 1100px)
+          let capTarget = null;
+          let capDist = 1200;
           for (const isl of world.islands) {
-            if (isl.capturable && isl.owner === "player" && isl.level >= 1 && !isl.destroyed) {
+            if (isl.capturable && isl.owner === "neutral") {
               const d = Math.hypot(isl.x - e.x, isl.y - e.y);
-              if (d < bestIslD) { bestIslD = d; bestIsl = isl; }
+              if (d < capDist) { capDist = d; capTarget = isl; targetKind = "capture_isl"; }
             }
           }
-          if (bestIsl) {
-            targetObj = bestIsl;
-            targetKind = "island";
+          for (const s of fleet.ships) {
+            if (s.owner === "neutral") {
+              const d = Math.hypot(s.x - e.x, s.y - e.y);
+              if (d < capDist) { capDist = d; capTarget = s; targetKind = "capture_ship"; }
+            }
+          }
+          if (capTarget) {
+            targetObj = capTarget;
           } else {
-            // Priority 3: Destroy player-captured vessels (5 hits)
-            let bestShip = null;
-            let bestShipD = Infinity;
-            for (const s of fleet.ships) {
-              if (s.owner === "player" && s.level >= 1 && !s.destroyed) {
-                const d = Math.hypot(s.x - e.x, s.y - e.y);
-                if (d < bestShipD) { bestShipD = d; bestShip = s; }
+            let bestIsl = null;
+            let bestIslD = 1100;
+            for (const isl of world.islands) {
+              if (isl.capturable && isl.owner === "player" && isl.level >= 1 && !isl.destroyed) {
+                const d = Math.hypot(isl.x - e.x, isl.y - e.y);
+                if (d < bestIslD) { bestIslD = d; bestIsl = isl; }
               }
             }
-            if (bestShip) {
-              targetObj = bestShip;
-              targetKind = "ship";
+            if (bestIsl) {
+              targetObj = bestIsl;
+              targetKind = "island";
+            } else {
+              let bestShip = null;
+              let bestShipD = 1100;
+              for (const s of fleet.ships) {
+                if (s.owner === "player" && s.level >= 1 && !s.destroyed) {
+                  const d = Math.hypot(s.x - e.x, s.y - e.y);
+                  if (d < bestShipD) { bestShipD = d; bestShip = s; }
+                }
+              }
+              if (bestShip) {
+                targetObj = bestShip;
+                targetKind = "ship";
+              }
             }
           }
-        }
-      } else {
-        // Non-Ace enemies also capture uncaptured islands or vessels within 980px!
-        let capTarget = null;
-        let capDist = 980;
-        for (const isl of world.islands) {
-          if (isl.capturable && isl.owner === "neutral") {
-            const d = Math.hypot(isl.x - e.x, isl.y - e.y);
-            if (d < capDist) { capDist = d; capTarget = isl; targetKind = "capture_isl"; }
+        } else {
+          // Wingmen flankers capture nearby neutral bases/vessels (< 820px) when player isn't close
+          let capTarget = null;
+          let capDist = 820;
+          for (const isl of world.islands) {
+            if (isl.capturable && isl.owner === "neutral") {
+              const d = Math.hypot(isl.x - e.x, isl.y - e.y);
+              if (d < capDist) { capDist = d; capTarget = isl; targetKind = "capture_isl"; }
+            }
           }
-        }
-        for (const s of fleet.ships) {
-          if (s.owner === "neutral") {
-            const d = Math.hypot(s.x - e.x, s.y - e.y);
-            if (d < capDist) { capDist = d; capTarget = s; targetKind = "capture_ship"; }
+          for (const s of fleet.ships) {
+            if (s.owner === "neutral") {
+              const d = Math.hypot(s.x - e.x, s.y - e.y);
+              if (d < capDist) { capDist = d; capTarget = s; targetKind = "capture_ship"; }
+            }
           }
+          if (capTarget) targetObj = capTarget;
         }
-        if (capTarget) targetObj = capTarget;
       }
 
       const dx = targetObj.x - e.x;
@@ -2476,11 +2482,19 @@
         );
       }
 
-      // Firing logic (against active target: captured island, warship, or player)
+      // Firing logic: shoot active combat target AND opportunistically shoot player jet if crossing sights!
       const angleToTarget = Math.abs(normalizeAngle(Math.atan2(dy, dx) - e.angle));
+      const playerAngleDiff =
+        player && player.alive
+          ? Math.abs(normalizeAngle(Math.atan2(player.y - e.y, player.x - e.x) - e.angle))
+          : Infinity;
+      const canShootPlayer = player && player.alive && playerDist < 680 && playerAngleDiff < 0.30;
+      const canShootObjective =
+        (targetKind === "island" || targetKind === "ship") && dist < 660 && angleToTarget < 0.28;
+
       if (e.burstTimer > 0) {
         e.burstTimer -= dt;
-      } else if (dist < 660 && angleToTarget < 0.28 && e.evadeTimer <= 0) {
+      } else if ((canShootPlayer || canShootObjective) && e.evadeTimer <= 0) {
         e.fireCd -= dt;
         if (e.fireCd <= 0) {
           e.fireCd = spec.fireRate;
@@ -2505,8 +2519,8 @@
         }
       }
 
-      // Enemy homing missiles (Striker & Ace — only target player jet with seeker missile)
-      if (targetKind === "player" && spec.canMissile && e.missileCd <= 0 && dist > 260 && dist < 760 && angleToTarget < 0.42) {
+      // Enemy homing missiles (Striker, Ace & Boss — fire FOX-2 whenever player jet is lined up!)
+      if (player && player.alive && spec.canMissile && e.missileCd <= 0 && playerDist > 240 && playerDist < 780 && playerAngleDiff < 0.48) {
         e.missileCd = spec.missileCooldown + rand(-1, 2);
         fireEnemyMissile(e);
       }
