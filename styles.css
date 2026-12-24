@@ -560,14 +560,15 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
   width: 100%;
   margin: 2px 0;
 }
 
 .pause-toggles .icon-btn {
-  min-width: 72px;
-  padding: 8px 14px;
+  min-width: 68px;
+  padding: 8px 12px;
   font-size: 11px;
   border-radius: 10px;
 }
@@ -1387,7 +1388,6 @@ button:focus-visible,
 
 /* Never show keyboard/mouse controls on touch devices or when a controller is connected */
 body.has-touch .controls-hint,
-body.has-touch #btn-season-toggle,
 body.has-touch .desktop-ctrl-switch,
 body.has-touch #btn-ctrl-toggle,
 body.has-touch .hud-ordnance,
@@ -1575,7 +1575,6 @@ body.has-touch .radar-wrap {
     right: max(10px, env(safe-area-inset-right));
   }
   .controls-hint,
-  #btn-season-toggle,
   .desktop-ctrl-switch,
   #btn-ctrl-toggle,
   .hud-ordnance,
