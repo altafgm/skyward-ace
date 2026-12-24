@@ -167,12 +167,13 @@
     const pdy = e.y - player.y;
     const pDist = Math.hypot(pdx, pdy);
     const playerAimDiff = Math.abs(normalizeAngle(Math.atan2(pdy, pdx) - player.angle));
+    const isAce = e.type === "ace" || e.type === "boss_ace";
     const ourAspectFromPlayer = Math.abs(normalizeAngle(e.angle - Math.atan2(pdy, pdx))); // ~0 means player is on our six!
     const threatened =
       player.alive &&
-      pDist < 540 &&
-      (playerAimDiff < 0.34 || (pDist < 340 && ourAspectFromPlayer < 0.9)) &&
-      (e.type === "ace" || e.type === "boss_ace" || player.lockTarget === e || pDist < 360);
+      pDist < (isAce ? 680 : 540) &&
+      (playerAimDiff < (isAce ? 0.42 : 0.34) || (pDist < (isAce ? 380 : 340) && ourAspectFromPlayer < 1.0)) &&
+      (isAce || player.lockTarget === e || pDist < 360);
 
     // Advance per-plane BFM timer
     e.bfmTimer = (e.bfmTimer || 0) - dt;
@@ -182,6 +183,19 @@
     let speedMult = 1.0;
     let maneuverLabel = "LEAD";
     let triggerRoll = false;
+
+    // --- 0. WOUNDED ACE SANCTUARY RETREAT (weave & take cover at friendly base / cloud) ---
+    if (targetKind === "hide_enemy_isl" || targetKind === "hide_point") {
+      if (dist > 140) {
+        const weave = Math.sin(waveClock * 5.2 + (e.slotIdx || 0)) * 0.36;
+        desiredAngle = angleToTarget + weave;
+        speedMult = 1.15;
+      } else {
+        desiredAngle = angleToTarget + Math.PI * 0.5;
+        speedMult = 0.86;
+      }
+      return { desiredAngle, speedMult, maneuverLabel: "RTB-EVADE", triggerRoll: threatened && e.rollTimer <= 0 };
+    }
 
     // --- 1. DEFENSIVE BFM (when threatened by attacker) ---
     if (threatened && e.evadeTimer <= 0 && e.bfmTimer <= 0) {
@@ -319,10 +333,21 @@
       }
     }
 
-    // --- 4. OFFENSIVE BFM (Lead Pursuit, Lag Pursuit, High/Low Yo-Yo) ---
+    // --- 4. OFFENSIVE BFM (Lead Pursuit, Lag Pursuit, High/Low Yo-Yo, Boom-Zoom, Flank Beam) ---
     if (e.bfmTimer <= 0) {
       const r = Math.random();
-      if (dist > 460) {
+      if (isAce && targetKind === "player") {
+        if (dist > 540) {
+          e.bfm = r < 0.52 ? "boom_zoom" : r < 0.8 ? "lead_pursuit" : "yo_yo";
+          e.bfmTimer = 1.95;
+        } else if (dist < 280) {
+          e.bfm = r < 0.45 ? "lag_pursuit" : r < 0.8 ? "flank_beam" : "yo_yo";
+          e.bfmTimer = 1.35;
+        } else {
+          e.bfm = r < 0.42 ? "lead_pursuit" : r < 0.68 ? "flank_beam" : r < 0.86 ? "yo_yo" : "lag_pursuit";
+          e.bfmTimer = 1.5;
+        }
+      } else if (dist > 460) {
         e.bfm = r < 0.6 ? "lead_pursuit" : "yo_yo";
         e.bfmTimer = 1.9;
       } else if (dist < 280) {
@@ -335,7 +360,19 @@
       e.evadeDir = Math.random() > 0.5 ? 1 : -1;
     }
 
-    if (e.bfm === "lag_pursuit") {
+    if (e.bfm === "boom_zoom") {
+      // Approach off-axis toward the player's blind rear arc at high speed, then snap in!
+      const rearSide = angleToTarget + (dist > 440 ? e.evadeDir * 0.44 : 0);
+      desiredAngle = rearSide;
+      speedMult = 1.16;
+      maneuverLabel = "BOOM-ZOOM";
+    } else if (e.bfm === "flank_beam") {
+      // Lateral deflection sweep for harder crossfire passes
+      const curve = Math.sin(e.bfmTimer * 3.8) * 0.58 * e.evadeDir;
+      desiredAngle = angleToTarget + curve;
+      speedMult = 1.08;
+      maneuverLabel = "FLANK";
+    } else if (e.bfm === "lag_pursuit") {
       // Aim slightly BEHIND the target's tail to settle onto its six without overshooting
       const lagX = targetObj.x - Math.cos(targetAngle) * 125;
       const lagY = targetObj.y - Math.sin(targetAngle) * 125;
@@ -349,13 +386,16 @@
       speedMult = highPhase ? 0.8 : 1.2;
       maneuverLabel = highPhase ? "HI-YO-YO" : "LO-YO-YO";
     } else {
-      // Lead pursuit: aim ahead of target velocity for crisp gun solution
-      const leadT = clamp(dist / e.spec.bulletSpeed, 0, 0.72);
-      const aimMult = e.type === "ace" || e.type === "boss_ace" ? 0.92 : 0.55;
+      // Lead pursuit: aim ahead of target velocity (Aces add turn-rate prediction + jink weave if head-on!)
+      const leadT = clamp(dist / e.spec.bulletSpeed, 0, 0.78);
+      const aimMult = isAce ? 0.96 : 0.55;
       const aimX = targetObj.x + Math.cos(targetAngle) * targetSpeed * leadT * aimMult;
       const aimY = targetObj.y + Math.sin(targetAngle) * targetSpeed * leadT * aimMult;
-      desiredAngle = Math.atan2(aimY - e.y, aimX - e.x);
-      speedMult = 1.04;
+      const jink = isAce && targetKind === "player" && playerAimDiff < 0.25 && dist < 640
+        ? Math.sin(waveClock * 6.0 + (e.slotIdx || 0)) * 0.22
+        : 0;
+      desiredAngle = Math.atan2(aimY - e.y, aimX - e.x) + jink;
+      speedMult = 1.05;
       maneuverLabel = "LEAD";
     }
 

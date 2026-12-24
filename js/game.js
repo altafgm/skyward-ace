@@ -2327,6 +2327,50 @@
     cam.zoom += (targetZoom - cam.zoom) * Math.min(1, dt * 3.5);
   }
 
+  // Finds best safe haven for a wounded Ace Expert:
+  // 1) Friendly enemy-captured island (AA cover + repair), 2) Neutral island (hide/capture), 3) Distant cloud / opposite sector
+  function findAceSanctuary(e) {
+    let bestEnemyIsl = null;
+    let bestEnemyD = Infinity;
+    let bestNeutralIsl = null;
+    let bestNeutralD = Infinity;
+    for (const isl of world.islands) {
+      if (!isl.capturable || isl.destroyed) continue;
+      const d = Math.hypot(isl.x - e.x, isl.y - e.y);
+      if (isl.owner === "enemy" && d < bestEnemyD) {
+        bestEnemyD = d;
+        bestEnemyIsl = isl;
+      } else if (isl.owner === "neutral" && d < bestNeutralD) {
+        bestNeutralD = d;
+        bestNeutralIsl = isl;
+      }
+    }
+    if (bestEnemyIsl) return { obj: bestEnemyIsl, kind: "hide_enemy_isl" };
+    if (bestNeutralIsl) return { obj: bestNeutralIsl, kind: "capture_isl" };
+
+    // Fall back to low cloud cover farthest from player inside combat circle
+    let bestSpot = null;
+    let bestScore = -Infinity;
+    for (const c of world.lowClouds) {
+      if (Math.hypot(c.x, c.y) > WORLD_RADIUS * 0.8) continue;
+      const dp = player ? Math.hypot(c.x - player.x, c.y - player.y) : 1000;
+      if (dp > bestScore) {
+        bestScore = dp;
+        bestSpot = c;
+      }
+    }
+    if (bestSpot) return { obj: bestSpot, kind: "hide_point" };
+    const awayA = player ? Math.atan2(e.y - player.y, e.x - player.x) : 0;
+    return {
+      obj: {
+        x: clamp(Math.cos(awayA) * (WORLD_RADIUS * 0.65), -WORLD_RADIUS * 0.78, WORLD_RADIUS * 0.78),
+        y: clamp(Math.sin(awayA) * (WORLD_RADIUS * 0.65), -WORLD_RADIUS * 0.78, WORLD_RADIUS * 0.78),
+        captureRadius: 120,
+      },
+      kind: "hide_point",
+    };
+  }
+
   function updateEnemies(dt) {
     for (let i = enemies.length - 1; i >= 0; i--) {
       const e = enemies[i];
@@ -2334,11 +2378,16 @@
 
       if (e.muzzleFlash > 0) e.muzzleFlash -= dt;
       if (e.hitFlash > 0) e.hitFlash -= dt;
-      if (e.missileCd > 0) e.missileCd -= dt;
+      if (e.missileCd > 0) {
+        // Opportunistic Ace ambush: charge missile lock faster while player is banking hard or roll is on cooldown!
+        const ambushMult = isAceClass(e.type) && player && (player.rollCooldown > 0.4 || Math.abs(player.bank) > 0.45) ? 1.28 : 1.0;
+        e.missileCd -= dt * ambushMult;
+      }
       if (e.rollTimer > 0) e.rollTimer = Math.max(0, e.rollTimer - dt);
       if (e.evadeRollCd > 0) e.evadeRollCd = Math.max(0, e.evadeRollCd - dt);
       if (e.aceInvuln > 0) e.aceInvuln = Math.max(0, e.aceInvuln - dt);
       if (e.spawnAlertTimer > 0) e.spawnAlertTimer = Math.max(0, e.spawnAlertTimer - dt);
+      if (e.retreatCooldown > 0) e.retreatCooldown = Math.max(0, e.retreatCooldown - dt);
 
       // Delayed Ace flare reaction
       if (e._pendingFlare !== undefined) {
@@ -2354,11 +2403,36 @@
         }
       }
 
-      // Balanced Combat AI: Actively hunt & dogfight the user plane while contesting nearby bases/vessels!
+      // Balanced Combat AI + Smart Wounded Ace Sanctuary Retreat:
       const playerDist = player && player.alive ? Math.hypot(player.x - e.x, player.y - e.y) : Infinity;
+      const isAce = isAceClass(e.type);
+      const hpRatio = e.hull / Math.max(1, e.maxHull);
+
+      // Wounded Ace retreats to enemy islands / safe cover to evade & repair!
+      if (isAce) {
+        const triggerThreshold = e.type === "boss_ace" ? 0.34 : 0.40;
+        if (!e.retreating && (e.retreatCooldown || 0) <= 0 && hpRatio < triggerThreshold && playerDist > 220) {
+          e.retreating = true;
+          e.retreatTimer = 0;
+          e.retreatCornerTimer = 0;
+          if (e.rollTimer <= 0) e.rollTimer = 0.48;
+          addFloater(e.x, e.y - 30, `${e.callsign} EVADING TO BASE!`, "#fda4af", 13);
+        }
+        if (e.retreating) {
+          e.retreatTimer = (e.retreatTimer || 0) + dt;
+          if (playerDist < 240) e.retreatCornerTimer = (e.retreatCornerTimer || 0) + dt;
+          else e.retreatCornerTimer = 0;
+          if (hpRatio >= 0.65 || e.retreatTimer >= 14 || e.retreatCornerTimer >= 1.6) {
+            e.retreating = false;
+            e.retreatCooldown = 18;
+          }
+        }
+      }
+
       const engagedWithPlayer =
         player &&
         player.alive &&
+        !(isAce && e.retreating) &&
         (e.type === "boss_ace" ||
           playerDist < 720 ||
           e.evadeRollCd > 0 ||
@@ -2366,7 +2440,11 @@
 
       let targetObj = player;
       let targetKind = "player";
-      if (!engagedWithPlayer) {
+      if (isAce && e.retreating) {
+        const sanct = findAceSanctuary(e);
+        targetObj = sanct.obj;
+        targetKind = sanct.kind;
+      } else if (!engagedWithPlayer) {
         if (isAceClass(e.type)) {
           // Capture nearby neutral bases/vessels (< 1200px) or raid nearby player bases (< 1100px)
           let capTarget = null;
@@ -2465,6 +2543,18 @@
           maxLife: 0.28,
           color: "rgba(241, 245, 249, 0.65)",
         });
+      }
+
+      // Repair wounded Ace while orbiting inside friendly enemy-captured base sanctuary
+      if (isAce && e.retreating && targetKind === "hide_enemy_isl" && dist < (targetObj.captureRadius || 130) + 55) {
+        const repairRate = e.type === "boss_ace" ? 15 : 10;
+        const maxRepairHp = Math.round(e.maxHull * 0.68);
+        if (e.hull < maxRepairHp) {
+          e.hull = Math.min(maxRepairHp, e.hull + repairRate * dt);
+          if (Math.random() < 0.08) {
+            particles.push({ kind: "spark", x: e.x + rand(-10, 10), y: e.y + rand(-10, 10), vx: 0, vy: -18, life: 0.35, maxLife: 0.35, color: "#fca5a5" });
+          }
+        }
       }
 
       // Enemy captures a neutral/destroyed base or vessel by circling over it (Aces cap faster: 1.5s vs 2.2s!)
@@ -2571,12 +2661,24 @@
         if (e.fireCd <= 0) {
           e.fireCd = spec.fireRate;
           e.muzzleFlash = 0.05;
-          const ba = e.angle + rand(-0.045, 0.045);
+          let fireAngle = e.angle + rand(-0.045, 0.045);
+          // Predictive curved deflection lead for Ace Experts shooting at user plane!
+          if (canShootPlayer && isAceClass(e.type)) {
+            const leadT = clamp(playerDist / spec.bulletSpeed, 0, 0.72);
+            const predAngle = player.angle + (player.bank || 0) * 0.42 * leadT;
+            const aimX = player.x + Math.cos(predAngle) * player.speed * leadT;
+            const aimY = player.y + Math.sin(predAngle) * player.speed * leadT;
+            const desiredShot = Math.atan2(aimY - e.y, aimX - e.x);
+            const shotDiff = normalizeAngle(desiredShot - e.angle);
+            if (Math.abs(shotDiff) < 0.24) {
+              fireAngle = desiredShot + rand(-0.02, 0.02);
+            }
+          }
           bullets.push({
             x: e.x + Math.cos(e.angle) * 18,
             y: e.y + Math.sin(e.angle) * 18,
-            vx: Math.cos(ba) * spec.bulletSpeed,
-            vy: Math.sin(ba) * spec.bulletSpeed,
+            vx: Math.cos(fireAngle) * spec.bulletSpeed,
+            vy: Math.sin(fireAngle) * spec.bulletSpeed,
             owner: "enemy",
             fromAce: isAceClass(e.type),
             damage: spec.bulletDamage,
@@ -2608,14 +2710,15 @@
     }
     if (isAceClass(enemy.type) && enemy.evadeRollCd <= 0) {
       const esc = getEscalationStats(escalationTier);
-      const gunChance = Math.min(0.86, (isBoss ? 0.7 : 0.6) + esc.aceDodgeBonus);
-      const mslChance = Math.min(0.7, (isBoss ? 0.5 : 0.35) + esc.aceDodgeBonus * 0.8);
+      const gunChance = Math.min(0.88, (isBoss ? 0.76 : 0.68) + esc.aceDodgeBonus);
+      const mslChance = Math.min(0.75, (isBoss ? 0.55 : 0.42) + esc.aceDodgeBonus * 0.8);
       if (amount < 40 && Math.random() < gunChance) {
-        enemy.evadeRollCd = isBoss ? 1.15 : 1.35;
-        enemy.aceInvuln = isBoss ? 0.6 : 0.55;
+        enemy.evadeRollCd = isBoss ? 0.88 : 1.05;
+        enemy.aceInvuln = isBoss ? 0.68 : 0.62;
         enemy.rollTimer = 0.52;
-        enemy.bfm = "break_turn";
-        enemy.bfmTimer = 1.35;
+        enemy.evadeDir = Math.random() > 0.5 ? 1 : -1;
+        enemy.bfm = Math.random() < 0.5 ? "scissors" : "break_turn";
+        enemy.bfmTimer = 1.45;
         particles.push({
           kind: "ring",
           x: enemy.x,
@@ -2629,13 +2732,13 @@
         addFloater(enemy.x, enemy.y - 28, isBoss ? "APEX DODGE!" : "ACE DODGE!", isBoss ? "#fca5a5" : "#fde68a", 12);
         return;
       } else if (amount >= 40 && Math.random() < mslChance) {
-        amount = Math.round(amount * (isBoss ? 0.35 : 0.4));
-        enemy.evadeRollCd = isBoss ? 1.3 : 1.5;
-        enemy.aceInvuln = 0.35;
+        amount = Math.round(amount * (isBoss ? 0.3 : 0.35));
+        enemy.evadeRollCd = isBoss ? 1.05 : 1.25;
+        enemy.aceInvuln = 0.42;
         enemy.rollTimer = 0.52;
         enemy.bfm = "break_turn";
-        enemy.bfmTimer = 1.4;
-        addFloater(enemy.x, enemy.y - 28, isBoss ? "BOSS EVADED -65%!" : "EVADED -60%!", isBoss ? "#fca5a5" : "#fbbf24", 12);
+        enemy.bfmTimer = 1.45;
+        addFloater(enemy.x, enemy.y - 28, isBoss ? "BOSS EVADED -70%!" : "EVADED -65%!", isBoss ? "#fca5a5" : "#fbbf24", 12);
       }
     }
     enemy.hull -= amount;
