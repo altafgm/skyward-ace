@@ -1358,11 +1358,33 @@ body.has-touch .controls-hint,
 body.has-touch #btn-season-toggle,
 body.has-touch .desktop-ctrl-switch,
 body.has-touch #btn-ctrl-toggle,
+body.has-touch .hud-ordnance,
 body.has-controller .desktop-ctrl-switch,
 body.has-controller #btn-ctrl-toggle,
 body.has-controller .controls-hint,
 body.has-controller #touch-controls {
   display: none !important;
+}
+
+/* Very small compact HOSTILES / BASES / SCORE pill on mobile/touch view */
+body.has-touch .hud-center {
+  top: max(8px, env(safe-area-inset-top));
+  padding: 3px 9px;
+  gap: 7px;
+  border-radius: 10px;
+}
+
+body.has-touch .hud-center .stat-k {
+  font-size: 7px;
+  letter-spacing: 0.06em;
+}
+
+body.has-touch .hud-center .stat-v {
+  font-size: 11px;
+}
+
+body.has-touch .hud-center .center-divider {
+  height: 16px;
 }
 
 body.has-touch .hud-bottom-left {
@@ -1473,13 +1495,23 @@ body.has-touch .radar-wrap {
     padding: 7px 9px;
   }
   .hud-center {
-    top: 66px;
+    top: max(8px, env(safe-area-inset-top));
+    left: 10px;
+    transform: none;
     bottom: auto;
-    gap: 9px;
-    padding: 5px 12px;
+    gap: 6px;
+    padding: 3px 8px;
+    border-radius: 10px;
+  }
+  .hud-center .stat-k {
+    font-size: 6.5px;
+    letter-spacing: 0.05em;
   }
   .hud-center .stat-v {
-    font-size: 14px;
+    font-size: 11px;
+  }
+  .hud-center .center-divider {
+    height: 15px;
   }
   .radar-wrap {
     width: 78px;
@@ -1489,6 +1521,7 @@ body.has-touch .radar-wrap {
   #btn-season-toggle,
   .desktop-ctrl-switch,
   #btn-ctrl-toggle,
+  .hud-ordnance,
   .realm-stat,
   .realm-divider {
     display: none !important;
