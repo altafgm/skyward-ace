@@ -695,8 +695,9 @@ button:focus-visible,
 /* Radar */
 .radar-wrap {
   position: fixed;
-  bottom: 16px;
+  top: 122px;
   right: 16px;
+  bottom: auto;
   width: 156px;
   height: 156px;
   border-radius: 50%;
@@ -1174,7 +1175,7 @@ button:focus-visible,
   .hud-center { top: 28px; }
   .hud-right-wrap { top: 28px; right: 32px; }
   .hud-bottom-left { bottom: 28px; left: 32px; }
-  .radar-wrap { bottom: 28px; right: 32px; }
+  .radar-wrap { top: 136px; right: 32px; bottom: auto; }
 }
 
 /* Multiplayer Lobby Modal */
@@ -1333,7 +1334,7 @@ button:focus-visible,
 .touch-actions {
   position: fixed;
   right: max(14px, env(safe-area-inset-right));
-  bottom: max(112px, calc(env(safe-area-inset-bottom) + 112px));
+  bottom: max(18px, calc(env(safe-area-inset-bottom) + 18px));
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1441,8 +1442,9 @@ body.has-touch .hud-bottom-left {
 body.has-touch .radar-wrap {
   width: 84px;
   height: 84px;
-  bottom: max(14px, env(safe-area-inset-bottom));
-  right: max(14px, env(safe-area-inset-right));
+  top: max(50px, calc(env(safe-area-inset-top) + 42px));
+  bottom: auto;
+  right: max(10px, env(safe-area-inset-right));
 }
 
 @media (max-width: 720px) {
@@ -1568,6 +1570,9 @@ body.has-touch .radar-wrap {
   .radar-wrap {
     width: 78px;
     height: 78px;
+    top: max(50px, calc(env(safe-area-inset-top) + 42px));
+    bottom: auto;
+    right: max(10px, env(safe-area-inset-right));
   }
   .controls-hint,
   #btn-season-toggle,
@@ -1651,6 +1656,6 @@ body.has-touch .radar-wrap {
     height: 64px;
   }
   .touch-actions {
-    bottom: max(112px, calc(env(safe-area-inset-bottom) + 112px));
+    bottom: max(20px, calc(env(safe-area-inset-bottom) + 20px));
   }
 }
