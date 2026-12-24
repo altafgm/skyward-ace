@@ -1892,6 +1892,31 @@
     if (p.rollCooldown > 0) p.rollCooldown = Math.max(0, p.rollCooldown - dt);
     if (p.rollTimer > 0) p.rollTimer = Math.max(0, p.rollTimer - dt);
     if (p.invulnTimer > 0) p.invulnTimer -= dt;
+    if (p.regenDelay > 0) p.regenDelay = Math.max(0, p.regenDelay - dt);
+
+    // Health regeneration: slow passive trickle (2.2 HP/s after brief out-of-combat delay),
+    // much faster repair (14 HP/s) when flying inside an operational player-captured island/base!
+    if (p.hull < p.maxHull) {
+      let insideFriendlyIsland = false;
+      for (const isl of world.islands) {
+        if (isl.capturable && isl.owner === "player" && isl.level >= 1 && !isl.destroyed) {
+          if (Math.hypot(p.x - isl.x, p.y - isl.y) <= isl.captureRadius) {
+            insideFriendlyIsland = true;
+            break;
+          }
+        }
+      }
+      if (insideFriendlyIsland) {
+        p.hull = Math.min(p.maxHull, p.hull + 14 * dt);
+        p.healFloaterCd = (p.healFloaterCd || 0) - dt;
+        if (p.healFloaterCd <= 0) {
+          p.healFloaterCd = 1.4;
+          addFloater(p.x, p.y - 26, "+REPAIR", "#6ee7b7", 11);
+        }
+      } else if (p.regenDelay <= 0) {
+        p.hull = Math.min(p.maxHull, p.hull + 2.2 * dt);
+      }
+    }
 
     // Slow missile recharge (keeps dogfights exciting)
     if (p.missiles < p.maxMissiles) {
@@ -2652,6 +2677,7 @@
       return;
     }
     player.hull = Math.max(0, player.hull - amount);
+    player.regenDelay = 2.5;
     damageFlash = Math.min(1, damageFlash + 0.55);
     controller.rumble(0.6, 160);
     cam.shake = Math.min(18, cam.shake + 6.5);
