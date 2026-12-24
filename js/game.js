@@ -460,6 +460,11 @@
   const MAX_PARTICLES = 120;
   let hudUpdateTimer = 0;
 
+  function getBaseZoom() {
+    // Automatically zoom out on phones & small tablets so surrounding islands, planets & enemies are visible!
+    return clamp(Math.min(viewW / 1180, viewH / 760), 0.48, 1.0);
+  }
+
   function resize() {
     viewW = window.innerWidth;
     viewH = window.innerHeight;
@@ -862,7 +867,7 @@
     }
     cam.x = 0;
     cam.y = 0;
-    cam.zoom = 0.92;
+    cam.zoom = 0.92 * getBaseZoom();
   }
 
   // Start / Restart game (isMultiplayerMatch = true when launched from a room!)
@@ -931,7 +936,7 @@
 
     cam.x = player.x;
     cam.y = player.y;
-    cam.zoom = 1;
+    cam.zoom = 0.96 * getBaseZoom();
     cam.shake = 0;
 
     planeCallsignEl.textContent = player.spec.name;
@@ -2219,7 +2224,8 @@
     const targetCamY = p.y + Math.sin(p.angle) * lookAhead;
     cam.x += (targetCamX - cam.x) * Math.min(1, dt * 6.2);
     cam.y += (targetCamY - cam.y) * Math.min(1, dt * 6.2);
-    const targetZoom = p.boosting ? 0.87 : (brakeHeld ? 1.03 : 0.96);
+    const baseZoom = getBaseZoom();
+    const targetZoom = (p.boosting ? 0.87 : (brakeHeld ? 1.03 : 0.96)) * baseZoom;
     cam.zoom += (targetZoom - cam.zoom) * Math.min(1, dt * 3.5);
   }
 
@@ -3761,7 +3767,7 @@
     // Gently pan camera across live sky battle
     cam.x = Math.sin(worldTime * 0.12) * 140;
     cam.y = Math.cos(worldTime * 0.09) * 85;
-    cam.zoom = 0.92;
+    cam.zoom = 0.92 * getBaseZoom();
   }
 
   function updateHUD() {
@@ -4963,20 +4969,21 @@
 
           if (realmTransition) {
             const tr = realmTransition;
+            const baseZ = getBaseZoom();
             tr.t += dt;
             const half = tr.duration * 0.5;
             if (tr.t <= half) {
               // Climb-out zoom punch
-              cam.zoom += (0.58 - cam.zoom) * Math.min(1, dt * 4.2);
+              cam.zoom += (0.58 * baseZ - cam.zoom) * Math.min(1, dt * 4.2);
               cam.shake = Math.min(6, cam.shake + dt * 5);
             } else {
               if (!tr.swapped) {
                 tr.swapped = true;
                 enterNextRealm(tr.nextTz);
-                cam.zoom = 0.58;
+                cam.zoom = 0.58 * baseZ;
               }
               // Smooth arrival ease back into combat view
-              cam.zoom += (0.96 - cam.zoom) * Math.min(1, dt * 4.0);
+              cam.zoom += (0.96 * baseZ - cam.zoom) * Math.min(1, dt * 4.0);
             }
             if (tr.t >= tr.duration) {
               realmTransition = null;
