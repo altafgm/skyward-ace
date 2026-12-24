@@ -218,6 +218,7 @@
   const btnResume = document.getElementById("btn-resume");
   const btnPauseHangar = document.getElementById("btn-pause-hangar");
   const btnRelaunch = document.getElementById("btn-relaunch");
+  const btnReviveAd = document.getElementById("btn-revive-ad");
   const btnHangar = document.getElementById("btn-hangar");
   const btnOpenLb = document.getElementById("btn-open-lb");
   const btnGoLb = document.getElementById("btn-go-lb");
@@ -490,6 +491,9 @@
   let realmTransition = null; // { nextTz, t, duration, swapped, color, label, sub, streaks }
   let escalationTier = 0; // Increases every realm cleared — endless scaling!
   let realmCycle = 1; // Full 3-realm cycle counter (I, II, III...)
+  let revivedThisRun = false;
+  let runsCompleted = 0;
+  let adActive = false;
   let autoFireEnabled = true;
   let autoFireActive = false;
   let autoFireCooling = false;
@@ -919,8 +923,11 @@
     realmTransition = null;
     escalationTier = 0;
     realmCycle = 1;
+    revivedThisRun = false;
     respawnsLeft = 3;
+    if (btnReviveAd) btnReviveAd.classList.add("hidden");
     leaderboardOverlay.classList.add("hidden");
+    if (typeof CG !== "undefined") CG.gameplayStart();
     pilotCallsign = (pilotNameInput.value.trim() || pilotCallsign || "ACE-1").toUpperCase().slice(0, 12);
     localStorage.setItem(CALLSIGN_KEY, pilotCallsign);
 
@@ -1757,7 +1764,61 @@
   });
   btnResume.addEventListener("click", () => togglePause(false));
   btnPauseHangar.addEventListener("click", returnToHangar);
-  btnRelaunch.addEventListener("click", () => startGame(false));
+  function runWithAd(type, onDone) {
+    if (adActive || typeof CG === "undefined" || !CG.isAdSupported()) {
+      if (onDone) onDone(false);
+      return;
+    }
+    adActive = true;
+    const prevMuted = sound.muted;
+    CG.gameplayStop();
+    CG.requestAd(
+      type,
+      () => {
+        sound.setMuted(true);
+      },
+      (ok) => {
+        adActive = false;
+        sound.setMuted(prevMuted);
+        if (onDone) onDone(ok);
+      }
+    );
+  }
+
+  function reviveFromAd() {
+    if (!player) return;
+    revivedThisRun = true;
+    gameoverOverlay.classList.add("hidden");
+    hud.classList.remove("hidden");
+    mode = "playing";
+    player.alive = true;
+    player.hull = player.maxHull;
+    player.missiles = player.maxMissiles;
+    player.invulnTimer = 3.2;
+    player.boost = 100;
+    player.heat = 0;
+    player.overheated = false;
+    sound.setMusicDucked(false);
+    renderMissilePips();
+    updateHUD();
+    addFloater(player.x, player.y - 30, "REINFORCED!", "#6ee7b7", 17);
+    if (typeof CG !== "undefined") CG.gameplayStart();
+  }
+
+  if (btnReviveAd) {
+    btnReviveAd.addEventListener("click", () => {
+      runWithAd("rewarded", (ok) => {
+        if (ok) reviveFromAd();
+      });
+    });
+  }
+  btnRelaunch.addEventListener("click", () => {
+    if (typeof CG !== "undefined" && CG.isAdSupported() && runsCompleted > 0 && runsCompleted % 2 === 0) {
+      runWithAd("midgame", () => startGame(false));
+    } else {
+      startGame(false);
+    }
+  });
   btnHangar.addEventListener("click", returnToHangar);
   btnOpenLb.addEventListener("click", openLeaderboard);
   if (btnOpenMp && mpOverlay) {
@@ -1817,14 +1878,17 @@
       document.getElementById("pause-kills").textContent = kills;
       sound.updateEngine(false, 0.5, false);
       sound.setMusicDucked(true);
+      if (typeof CG !== "undefined") CG.gameplayStop();
     } else if (!pause && mode === "paused") {
       mode = "playing";
       pauseOverlay.classList.add("hidden");
       sound.setMusicDucked(false);
+      if (typeof CG !== "undefined") CG.gameplayStart();
     }
   }
 
   function returnToHangar() {
+    if (typeof CG !== "undefined") CG.gameplayStop();
     mode = "menu";
     hud.classList.add("hidden");
     pauseOverlay.classList.add("hidden");
@@ -1854,6 +1918,8 @@
   }
 
   function triggerGameOver(isVictory = false) {
+    if (typeof CG !== "undefined") CG.gameplayStop();
+    runsCompleted++;
     mode = "gameover";
     hud.classList.add("hidden");
     missileAlertEl.classList.add("hidden");
@@ -1863,6 +1929,10 @@
     waveClearDelay = 0;
     waveClearedAnnounced = false;
     gameoverOverlay.classList.remove("hidden");
+    if (btnReviveAd) {
+      const canRevive = !isVictory && !revivedThisRun && typeof CG !== "undefined" && CG.isAdSupported();
+      btnReviveAd.classList.toggle("hidden", !canRevive);
+    }
     sound.updateEngine(false, 0.5, false);
     sound.setMusicDucked(true);
 
@@ -1881,8 +1951,10 @@
     }
 
     if (score > bestScore) {
+      const hadPrev = bestScore > 0;
       bestScore = score;
       localStorage.setItem(BEST_KEY, String(bestScore));
+      if (hadPrev && typeof CG !== "undefined") CG.happytime();
     }
 
     const rank = recordLeaderboardEntry({
@@ -2594,6 +2666,7 @@
 
       const label = enemy.type === "boss_ace" ? `APEX ACE DOWN +${pts}` : enemy.type === "ace" ? `ACE DOWN +${pts}` : `+${pts}`;
       addFloater(enemy.x, enemy.y - 16, label, enemy.type === "boss_ace" ? "#fca5a5" : enemy.type === "ace" ? "#fde68a" : "#ffffff", enemy.type === "boss_ace" ? 20 : enemy.type === "ace" ? 17 : 14);
+      if (isBoss && typeof CG !== "undefined") CG.happytime();
 
       // Occasional supply crate drop on kill (guaranteed on Ace / Boss Ace!)
       if (isAceClass(enemy.type) || Math.random() < 0.24) {
@@ -5184,6 +5257,7 @@
   }
 
   // Boot
+  if (typeof CG !== "undefined") CG.init();
   buildPlaneSelector();
   setControlMode("keyboard");
   updateSeasonButton(world.getCurrentSeason());

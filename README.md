@@ -1,6 +1,6 @@
 # Skyward Ace — Aerial Dogfight
 
-A zero-dependency browser aerial dogfight game built with HTML5 Canvas 2D, Web Audio API, and a Node.js + RFC 6455 WebSocket multiplayer server.
+A zero-dependency browser aerial dogfight game built with HTML5 Canvas 2D and the Web Audio API.
 
 ## Features
 - **3 Selectable Fighters**: `FALCON` (Interceptor), `RAPTOR` (Stealth), `HORNET` (Striker)
@@ -8,9 +8,9 @@ A zero-dependency browser aerial dogfight game built with HTML5 Canvas 2D, Web A
   - **Ocean Realm** — Coral islands, aircraft carriers/cruisers/destroyers, dynamic weather & seasons
   - **Land Front** — Canyon mesas, armored tanks & fortresses with tread tracks
   - **Space Orbit** — 11 unique planets/moons, orbiting gold-foil satellites & ISS-style space stations, plasma rocket thrusters
-- **Wave 4 Apex Ace Boss** & **Escalating Firepower** (player weapons always scale above enemy firepower)
-- **Multiplayer**: Co-Op vs AI & PvP Dogfight rooms via zero-dependency WebSockets (`server.js`)
-- **Controls**: Keyboard, Mouse Steer, Gamepad / TV D-Pad, and Mobile swipe-to-steer + boost + icon buttons
+- **4 Distinct Ace Expert Airframes & Wave-4 Apex Bosses**: Varied silhouettes/liveries per wave & escalating firepower (player weapons always scale above enemy firepower)
+- **Controls**: Keyboard, Mouse Steer, Gamepad / TV D-Pad, and Mobile swipe-to-steer + double-tap & hold boost + icon controls
+- **CrazyGames SDK v3 Ready**: Integrates `loadingStart`/`loadingStop`, `gameplayStart`/`gameplayStop`, `happytime`, midgame ads, and rewarded revive ads (with graceful fallback on non-portal hosts)
 
 ## Run Locally
 ```bash
@@ -18,7 +18,9 @@ node server.js
 ```
 Open `http://127.0.0.1:8765/` (or `http://<your-lan-ip>:8765/` on phones/tablets on the same Wi-Fi).
 
-## Deploy Full Game + Online Multiplayer (Render / Railway)
-- Start command: `node server.js`
-- `server.js` automatically reads `process.env.PORT` and serves HTTP + `wss://` WebSockets.
-- Includes `render.yaml` for one-click **Render** blueprint deployment.
+## Package for CrazyGames
+Run the clean upload packager to generate `dist/skyward-ace-crazygames.zip` (excludes `server.js`, `.git`, `backups/`, `manifest.json`, and `sw.js`):
+```bash
+./build_crazygames.sh
+```
+Upload `dist/skyward-ace-crazygames.zip` at `https://developer.crazygames.com/`.

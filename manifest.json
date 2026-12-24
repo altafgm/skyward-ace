@@ -1,7 +1,7 @@
 {
   "name": "Skyward Ace — Aerial Dogfight",
   "short_name": "Skyward Ace",
-  "description": "Zero-dependency aerial dogfight game across Ocean, Land & Space realms with endless Ace waves, base captures, touch swipe controls & live multiplayer.",
+  "description": "Zero-dependency aerial dogfight game across Ocean, Land & Space realms with endless Ace waves, base captures & touch swipe controls.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

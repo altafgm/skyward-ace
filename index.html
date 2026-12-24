@@ -4,24 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Skyward Ace — Aerial Dogfight</title>
-  <meta name="description" content="Zero-dependency arcade aerial dogfight game across Ocean, Land &amp; Space realms with endless Ace waves, base captures, mobile swipe controls &amp; live WebSocket multiplayer." />
+  <meta name="description" content="Zero-dependency arcade aerial dogfight game across Ocean, Land &amp; Space realms with endless Ace waves, base captures, and mobile swipe controls." />
   <meta name="theme-color" content="#071525" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Skyward Ace" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Skyward Ace — Aerial Dogfight" />
-  <meta property="og:description" content="Dogfight Ace squadrons across Ocean, Land &amp; Space realms. Capture islands, tanks &amp; orbital stations solo or in real-time Co-Op / PvP multiplayer." />
+  <meta property="og:description" content="Dogfight Ace squadrons across Ocean, Land &amp; Space realms. Capture islands, tanks &amp; orbital stations across endless escalating waves." />
   <meta property="og:url" content="https://altafgm.github.io/skyward-ace/" />
   <meta property="og:image" content="https://altafgm.github.io/skyward-ace/assets/og-preview.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Skyward Ace — Aerial Dogfight" />
-  <meta name="twitter:description" content="Arcade aerial dogfight across Ocean, Land &amp; Space realms — Solo endless waves &amp; live multiplayer." />
+  <meta name="twitter:description" content="Arcade aerial dogfight across Ocean, Land &amp; Space realms — Endless Ace waves &amp; boss battles." />
   <meta name="twitter:image" content="https://altafgm.github.io/skyward-ace/assets/og-preview.png" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <link rel="icon" type="image/png" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=20261224bh" />
+  <link rel="stylesheet" href="styles.css?v=20261224bk" />
+  <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
   <canvas id="game-canvas" aria-label="Skyward Ace Dogfight Arena"></canvas>
@@ -212,7 +213,6 @@
           </svg>
         </button>
         <button id="btn-open-lb" class="secondary-btn lb-open-btn" type="button">TOP PILOTS</button>
-        <button id="btn-open-mp" class="secondary-btn mp-open-btn" type="button">MULTIPLAYER</button>
       </div>
 
       <div class="start-footer">
@@ -265,6 +265,7 @@
         <div class="m-stat"><span class="m-k">ACES</span><span id="go-aces" class="m-v">0</span></div>
       </div>
       <div class="modal-actions">
+        <button id="btn-revive-ad" class="launch-btn revive-ad-btn hidden" type="button">REVIVE + MISSILES (AD)</button>
         <button id="btn-relaunch" class="launch-btn" type="button">RELAUNCH</button>
         <button id="btn-go-lb" class="secondary-btn" type="button">LEADERBOARD</button>
         <button id="btn-hangar" class="secondary-btn" type="button">HANGAR</button>
@@ -299,46 +300,6 @@
     </div>
   </div>
 
-  <!-- Multiplayer Room Lobby Overlay -->
-  <div id="mp-overlay" class="overlay modal-overlay hidden">
-    <div class="modal-card mp-card">
-      <div class="modal-eyebrow">LAN &amp; ONLINE ROOMS</div>
-      <h2 class="modal-title">MULTIPLAYER</h2>
-
-      <div id="mp-setup-view" class="mp-view">
-        <div class="control-switch mp-mode-switch" role="group" aria-label="Multiplayer Mode">
-          <button id="mp-mode-coop" class="switch-btn active" type="button">CO-OP VS AI</button>
-          <button id="mp-mode-pvp" class="switch-btn" type="button">PVP DOGFIGHT</button>
-        </div>
-        <button id="btn-mp-create" class="launch-btn mp-full-btn" type="button">CREATE ROOM</button>
-        <div class="mp-divider"><span>OR JOIN</span></div>
-        <div class="mp-join-row">
-          <input id="mp-code-input" class="pilot-input mp-code-input" type="text" maxlength="4" placeholder="CODE" aria-label="Room Code" />
-          <button id="btn-mp-join" class="secondary-btn" type="button">JOIN</button>
-        </div>
-      </div>
-
-      <div id="mp-room-view" class="mp-view hidden">
-        <div class="mp-code-banner">
-          <span class="mp-code-label">ROOM CODE</span>
-          <span id="mp-room-code" class="mp-code-value">SKY7</span>
-        </div>
-        <div id="mp-room-meta" class="mp-room-meta">CO-OP · OCEAN</div>
-        <div id="mp-player-list" class="mp-player-list"></div>
-        <div class="modal-actions">
-          <button id="btn-mp-start" class="launch-btn" type="button">LAUNCH MATCH</button>
-          <button id="btn-mp-leave" class="secondary-btn" type="button">LEAVE</button>
-        </div>
-        <div id="mp-wait-hint" class="mp-wait-hint hidden">Waiting for host to launch…</div>
-      </div>
-
-      <div id="mp-error" class="mp-error hidden" role="alert"></div>
-      <div class="modal-actions">
-        <button id="btn-mp-close" class="secondary-btn" type="button">CLOSE</button>
-      </div>
-    </div>
-  </div>
-
   <script src="js/audio.js?v=20261224aa"></script>
   <script src="js/planes.js?v=20261224bi"></script>
   <script src="js/world.js?v=20261224bf"></script>
@@ -346,7 +307,8 @@
   <script src="js/tactics.js?v=20261224bj"></script>
   <script src="js/input.js?v=20261224bb"></script>
   <script src="js/net.js?v=20261224aa"></script>
-  <script src="js/game.js?v=20261224bj"></script>
+  <script src="js/crazygames.js?v=20261224bk"></script>
+  <script src="js/game.js?v=20261224bk"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
